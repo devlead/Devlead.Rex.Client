@@ -1,0 +1,9 @@
+﻿{
+  Type: RexCopyException,
+  Message: Refused the download from the Rex server: It was cut short: it ended without its end marker. Nothing was changed.,
+  InnerException: {
+    $type: EndOfStreamException,
+    Type: EndOfStreamException,
+    Message: Unable to read beyond the end of the stream.
+  }
+}

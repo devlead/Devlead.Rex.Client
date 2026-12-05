@@ -1,0 +1,11 @@
+﻿{
+  Error: RexCopyException: The Rex server at npipe:////./pipe/rex-fake ended the download with policy (4006: data stream broke a rule). Nothing was changed.,
+  Transfers: [
+    {
+      Kind: download,
+      Path: notes.txt,
+      Status: 4006,
+      Problem: data stream broke a rule
+    }
+  ]
+}

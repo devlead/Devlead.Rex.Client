@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Devlead.Rex.Client" />
+    <Using Include="Devlead.Rex.Client.Api" />
+    <Using Include="Devlead.Rex.Client.Api.Data" />
+    <Using Include="Devlead.Rex.Client.Api.Protocol" />
+    <Using Include="Devlead.Rex.Client.Cli" />
+    <Using Include="Devlead.Rex.Client.Extensions" />
+    <Using Include="Devlead.Rex.Client.Files" />
+    <Using Include="Devlead.Rex.Client.Terminal" />
+    <Using Include="Devlead.Rex.Client.Testing" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Time.Testing" />
+    <Using Include="System.Text" />
+    <Using Include="System.Text.Json" />
+    <Using Include="TUnit" />
+    <Using Include="VerifyTests" />
+    <Using Include="VerifyTUnit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Devlead.Testing.MockHttp" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Verify.TUnit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Devlead.Rex.Client\Devlead.Rex.Client.csproj" />
+    <ProjectReference Include="..\Devlead.Rex.Client.Testing\Devlead.Rex.Client.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

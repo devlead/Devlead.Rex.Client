@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/sample/">
+    <Project Path="../sample/Devlead.Rex.Client.Sample/Devlead.Rex.Client.Sample.csproj" />
+  </Folder>
+  <Project Path="Devlead.Rex.Client.IntegrationTests/Devlead.Rex.Client.IntegrationTests.csproj" />
+  <Project Path="Devlead.Rex.Client.Testing/Devlead.Rex.Client.Testing.csproj" />
+  <Project Path="Devlead.Rex.Client.Tests/Devlead.Rex.Client.Tests.csproj" />
+  <Project Path="Devlead.Rex.Client/Devlead.Rex.Client.csproj" />
+</Solution>

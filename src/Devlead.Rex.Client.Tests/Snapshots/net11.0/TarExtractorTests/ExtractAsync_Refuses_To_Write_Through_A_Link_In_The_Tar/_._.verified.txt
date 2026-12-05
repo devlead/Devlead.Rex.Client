@@ -1,0 +1,4 @@
+﻿{
+  Type: RexCopyException,
+  Message: Refused the download from the Rex server: out/escape.txt would be written through the link out. Nothing was changed.
+}

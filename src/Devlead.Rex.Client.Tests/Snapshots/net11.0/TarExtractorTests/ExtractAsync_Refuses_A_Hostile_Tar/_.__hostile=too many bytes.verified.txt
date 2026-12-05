@@ -1,0 +1,4 @@
+﻿{
+  Type: RexCopyException,
+  Message: Refused the download from the Rex server: It holds more than the 3 bytes the server announced. Nothing was changed.
+}

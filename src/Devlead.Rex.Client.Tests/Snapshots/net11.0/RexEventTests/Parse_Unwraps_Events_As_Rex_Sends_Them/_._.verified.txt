@@ -1,0 +1,7 @@
+﻿[
+  7 session session:1 block_closed {"block_id":"block:2"},
+  8 block session:1 block:2 com.superlogical.tunnel connection_requested {"ref":"conn:ABC","peer":"127.0.0.1:5000","client":"client:3"},
+  9 server hosts_changed {},
+  skipped,
+  skipped
+]

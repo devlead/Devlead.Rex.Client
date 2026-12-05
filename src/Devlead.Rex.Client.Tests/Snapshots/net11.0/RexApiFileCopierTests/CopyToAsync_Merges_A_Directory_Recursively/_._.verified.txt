@@ -1,0 +1,53 @@
+﻿{
+  result: {
+    Roots: 1,
+    Entries: 5,
+    Size: 2,
+    Destination: /home/rex
+  },
+  Inbox: [
+    {
+      Path: /home/rex/inbox,
+      Kind: Directory,
+      Mode: OtherExecute, OtherRead, GroupExecute, GroupRead, UserExecute, UserWrite, UserRead,
+      ModifiedAt: DateTimeOffset_1
+    },
+    {
+      Path: /home/rex/inbox/a.txt,
+      Content: a,
+      Mode: OtherRead, GroupRead, UserWrite, UserRead,
+      ModifiedAt: DateTimeOffset_1
+    },
+    {
+      Path: /home/rex/inbox/empty,
+      Kind: Directory,
+      Mode: OtherExecute, OtherRead, GroupExecute, GroupRead, UserExecute, UserWrite, UserRead,
+      ModifiedAt: DateTimeOffset_1
+    },
+    {
+      Path: /home/rex/inbox/kept.txt,
+      Content: not sent, so kept,
+      Mode: OtherRead, GroupRead, UserWrite, UserRead,
+      ModifiedAt: DateTimeOffset_2
+    },
+    {
+      Path: /home/rex/inbox/sub dir,
+      Kind: Directory,
+      Mode: OtherExecute, OtherRead, GroupExecute, GroupRead, UserExecute, UserWrite, UserRead,
+      ModifiedAt: DateTimeOffset_1
+    },
+    {
+      Path: /home/rex/inbox/sub dir/b.txt,
+      Content: b,
+      Mode: OtherRead, GroupRead, UserWrite, UserRead,
+      ModifiedAt: DateTimeOffset_1
+    }
+  ],
+  Transfers: [
+    {
+      Kind: upload,
+      Path: /home/rex,
+      Status: 1000
+    }
+  ]
+}

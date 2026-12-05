@@ -1,0 +1,4 @@
+﻿{
+  Type: RexCopyException,
+  Message: Refused the download from the Rex server: It holds more entries than the 1 the server announced. Nothing was changed.
+}

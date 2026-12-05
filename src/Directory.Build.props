@@ -1,0 +1,24 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Compile async methods to runtime async (MethodImplOptions.Async) instead of state machines. Opt-in on net11.0. -->
+    <Features>$(Features);runtime-async=on</Features>
+
+    <!-- Analyzers: the recommended rule set, style rules from .editorconfig, and every warning fails the build. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- The compiler only reports unused usings (IDE0005) in a build when it generates documentation.
+         Missing XML comments (CS1591) are turned off in .editorconfig. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- Packages carry their .pdb, so stack traces and debuggers get line numbers without a symbol server. -->
+    <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
+  </PropertyGroup>
+
+</Project>

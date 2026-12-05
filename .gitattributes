@@ -1,0 +1,7 @@
+# Store text files with LF line endings and check them out with the platform line ending.
+# .editorconfig asks for CRLF, which Windows checkouts get.
+* text=auto
+
+# Verify snapshots compare byte for byte, so keep them UTF-8 with LF everywhere.
+*.verified.txt text eol=lf working-tree-encoding=UTF-8
+*.verified.json text eol=lf working-tree-encoding=UTF-8

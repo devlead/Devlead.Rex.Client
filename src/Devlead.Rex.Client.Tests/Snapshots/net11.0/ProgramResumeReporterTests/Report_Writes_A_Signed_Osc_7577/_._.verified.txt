@@ -1,0 +1,8 @@
+﻿{
+  reported: true,
+  cleared: true,
+  Output:
+<ESC>]7577;pid=42:time=1796472000:argv=bXlhcHA=,aG9zdA==,LS1yZXN1bWU=,YWJj:mac=921fcfd33b0bb641675c6d86b85ef7ed7672e42cf6c7b2b7776a63efe1205bcf<ESC>\
+<ESC>]7577;pid=42:time=1796472000:clear=1:mac=a44a93fe20abe47bbc98e3976cf787d1e16b120b992d40eb6853dc7421eb2149<ESC>\
+
+}

@@ -1,0 +1,21 @@
+﻿{
+  SameBlock: true,
+  TookOver: true,
+  reply:
+hello
+echo:ping
+bye
+,
+  Tunnels: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      SessionId: session:00000000-0000-0000-0000-000000000001,
+      Label: fwd -R 127.0.0.1:{port}:127.0.0.1:{port},
+      Flavor: listen,
+      Address: 127.0.0.1:{port},
+      Owner: client:00000000-0000-0000-0000-000000000002,
+      Options: {"address":"127.0.0.1","port":0,"client_target":"127.0.0.1:{port}"}
+    }
+  ],
+  TheFirstRunStopped: true
+}

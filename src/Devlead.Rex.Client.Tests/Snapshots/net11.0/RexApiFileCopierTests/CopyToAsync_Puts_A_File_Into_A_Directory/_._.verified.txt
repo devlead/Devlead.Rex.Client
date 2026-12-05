@@ -1,0 +1,51 @@
+﻿{
+  result: {
+    Roots: 1,
+    Entries: 1,
+    Size: 5,
+    Destination: /home/rex/inbox
+  },
+  Inbox: [
+    {
+      Path: /home/rex/inbox,
+      Kind: Directory,
+      Mode: OtherExecute, OtherRead, GroupExecute, GroupRead, UserExecute, UserWrite, UserRead,
+      ModifiedAt: DateTimeOffset_1
+    },
+    {
+      Path: /home/rex/inbox/notes.txt,
+      Content: hello,
+      Mode: OtherRead, GroupRead, UserWrite, UserRead,
+      ModifiedAt: DateTimeOffset_2
+    }
+  ],
+  Transfers: [
+    {
+      Kind: upload,
+      Path: /home/rex/inbox,
+      Status: 1000
+    }
+  ],
+  Calls: [
+    {
+      Method: session.list,
+      Payload: {}
+    },
+    {
+      Method: session.attach,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: session.new_block,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","flavor":"com.superlogical.fs.fs","label":"rex cp","options":{"working_dir":"~"}}
+    },
+    {
+      Method: com.superlogical.fs.upload_begin,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000002","args":{"ref":"upload:{ref}","path":"inbox","roots":1,"entries":1,"size":5}}
+    },
+    {
+      Method: block.close,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000002"}
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+﻿{
+  *:8080:localhost:3000: -R *:8080:localhost:3000 (listen Tcp, target Tcp),
+  /run/user/1000/app.sock:localhost:3000: -R /run/user/1000/app.sock:localhost:3000 (listen UnixSocket, target Tcp),
+  0:localhost:3000: -R 127.0.0.1:0:localhost:3000 (listen Tcp, target Tcp),
+  0:[::1]:3000: -R 127.0.0.1:0:[::1]:3000 (listen Tcp, target Tcp),
+  8080:localhost: FormatException: Forward "8080:localhost" isn't [bind_address:]port:host:hostport, with a Unix socket path in place of either end.,
+  app.sock:localhost:3000: FormatException: "app.sock" in forward "app.sock:localhost:3000" isn't a valid port.,
+  ~/app.sock:localhost:3000: -R ~/app.sock:localhost:3000 (listen UnixSocket, target Tcp)
+}

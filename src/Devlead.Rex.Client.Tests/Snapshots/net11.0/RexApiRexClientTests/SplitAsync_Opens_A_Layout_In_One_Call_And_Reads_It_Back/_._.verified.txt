@@ -1,0 +1,125 @@
+﻿{
+  result: {
+    BlockIds: [
+      block:00000000-0000-0000-0000-000000000002,
+      block:00000000-0000-0000-0000-000000000003,
+      block:00000000-0000-0000-0000-000000000004
+    ],
+    SplitIds: [
+      split:00000000-0000-0000-0000-000000000001,
+      split:00000000-0000-0000-0000-000000000002,
+      split:00000000-0000-0000-0000-000000000003
+    ]
+  },
+  layout: {
+    WindowId: window:00000000-0000-0000-0000-000000000001,
+    Label: Window 1,
+    Active: true,
+    FocusedBlock: block:00000000-0000-0000-0000-000000000002,
+    Root: {
+      SplitId: split:00000000-0000-0000-0000-000000000001,
+      Ratio: 0.3,
+      Before: {
+        BlockId: block:00000000-0000-0000-0000-000000000001,
+        Label: ,
+        Rect: {
+          Width: 0.3,
+          Height: 1.0
+        }
+      },
+      After: {
+        SplitId: split:00000000-0000-0000-0000-000000000002,
+        Direction: Vertical,
+        Ratio: 0.25,
+        Before: {
+          BlockId: block:00000000-0000-0000-0000-000000000002,
+          Label: Status,
+          Rect: {
+            X: 0.3,
+            Width: 0.7,
+            Height: 0.25
+          }
+        },
+        After: {
+          SplitId: split:00000000-0000-0000-0000-000000000003,
+          Ratio: 0.6,
+          Before: {
+            BlockId: block:00000000-0000-0000-0000-000000000003,
+            Label: Menu,
+            Rect: {
+              X: 0.3,
+              Y: 0.25,
+              Width: 0.42,
+              Height: 0.75
+            }
+          },
+          After: {
+            BlockId: block:00000000-0000-0000-0000-000000000004,
+            Label: Shell,
+            Rect: {
+              X: 0.72,
+              Y: 0.25,
+              Width: 0.28,
+              Height: 0.75
+            }
+          },
+          Rect: {
+            X: 0.3,
+            Y: 0.25,
+            Width: 0.7,
+            Height: 0.75
+          }
+        },
+        Rect: {
+          X: 0.3,
+          Width: 0.7,
+          Height: 1.0
+        }
+      },
+      Rect: {
+        Width: 1.0,
+        Height: 1.0
+      }
+    },
+    Blocks: [
+      {
+        BlockId: block:00000000-0000-0000-0000-000000000001,
+        Label: 
+      },
+      {
+        BlockId: block:00000000-0000-0000-0000-000000000002,
+        Label: Status
+      },
+      {
+        BlockId: block:00000000-0000-0000-0000-000000000003,
+        Label: Menu
+      },
+      {
+        BlockId: block:00000000-0000-0000-0000-000000000004,
+        Label: Shell
+      }
+    ]
+  },
+  Calls: [
+    {
+      Method: target.resolve,
+      Payload: {"kinds":["session"],"queries":["block:00000000-0000-0000-0000-000000000001"]}
+    },
+    {
+      Method: session.attach,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: session.new_split,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","anchor_id":"block:00000000-0000-0000-0000-000000000001","direction":"horizontal","side":"after","ratio":0.3,"focus":true,"layout":{"split":{"direction":"vertical","ratio":0.25,"before":{"block":{"flavor":"com.superlogical.terminal.shell","label":"Status","options":{"command":["myapp","status"],"shell":"none","cwd":"/work"}}},"after":{"split":{"direction":"horizontal","ratio":0.6,"before":{"block":{"flavor":"com.superlogical.terminal.shell","label":"Menu","options":{"command":["myapp","menu"],"shell":"none","cwd":"/work","env":{"MYAPP_Mode":"tour"},"exit":{"on_completion":false}}}},"after":{"block":{"flavor":"com.superlogical.terminal.shell","label":"Shell","options":{"command":["git","status"],"shell":"pwsh","interactive":true}}}}}}},"idempotency_key":"{key}"}
+    },
+    {
+      Method: session.disown_block,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_ids":["block:00000000-0000-0000-0000-000000000002","block:00000000-0000-0000-0000-000000000003","block:00000000-0000-0000-0000-000000000004"]}
+    },
+    {
+      Method: session.view,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    }
+  ]
+}

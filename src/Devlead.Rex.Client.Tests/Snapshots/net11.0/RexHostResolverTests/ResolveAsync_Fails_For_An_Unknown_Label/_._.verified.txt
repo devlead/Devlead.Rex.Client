@@ -1,0 +1,5 @@
+﻿{
+  Type: ArgumentException,
+  Message: No Rex host is named "Rex Nowhere". Run rex hosts to see them.,
+  ParamName: host
+}

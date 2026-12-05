@@ -1,0 +1,34 @@
+<Project>
+
+  <!--
+    Source-only packages, such as Devlead.Testing.MockHttp and Devlead.Console, compile their .cs files into the project.
+    They live in the NuGet cache, out of reach of the repo's .editorconfig, so the analyzers would hold them to this
+    repo's rules. Mark them as generated code, which the analyzers skip, in a global analyzer config written per build.
+    Generated code has no nullable context, so CS8669 is off for them too, and CA5351 (MD5), which checks generated code as well.
+  -->
+  <Target Name="MarkPackageSourcesAsGenerated" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <_PackageSource Include="@(Compile)" Condition="'%(Compile.NuGetPackageId)' != ''">
+        <Section>$([System.String]::Copy('%(FullPath)').Replace('\', '/'))</Section>
+      </_PackageSource>
+    </ItemGroup>
+
+    <PropertyGroup>
+      <_PackageSourceConfigFile>$(IntermediateOutputPath)PackageSources.globalconfig</_PackageSourceConfigFile>
+      <_PackageSourceConfig>is_global = true%0D%0A@(_PackageSource->'[%(Section)]%0D%0Agenerated_code = true%0D%0Adotnet_diagnostic.CS1591.severity = none%0D%0Adotnet_diagnostic.CS8669.severity = none%0D%0Adotnet_diagnostic.CA5351.severity = none', '%0D%0A')</_PackageSourceConfig>
+    </PropertyGroup>
+
+    <WriteLinesToFile
+      Condition="'@(_PackageSource)' != ''"
+      File="$(_PackageSourceConfigFile)"
+      Lines="$(_PackageSourceConfig)"
+      Overwrite="true"
+      WriteOnlyWhenDifferent="true" />
+
+    <ItemGroup Condition="'@(_PackageSource)' != ''">
+      <EditorConfigFiles Include="$(_PackageSourceConfigFile)" />
+      <FileWrites Include="$(_PackageSourceConfigFile)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -1,0 +1,7 @@
+﻿{
+  Type: RexApiException,
+  Method: session.attach,
+  Code: forbidden,
+  Status: 403,
+  Message: session.attach failed (403 forbidden): not your session
+}

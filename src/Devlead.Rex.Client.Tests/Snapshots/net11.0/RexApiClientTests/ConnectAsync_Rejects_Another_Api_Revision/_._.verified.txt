@@ -1,0 +1,4 @@
+﻿{
+  Type: RexProtocolException,
+  Message: The Rex server uses API revision 32; this client speaks 31.
+}

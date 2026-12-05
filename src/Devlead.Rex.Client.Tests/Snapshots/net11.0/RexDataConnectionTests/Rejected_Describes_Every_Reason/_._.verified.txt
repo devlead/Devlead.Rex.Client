@@ -1,0 +1,10 @@
+﻿[
+  The Rex server refused the data stream: the ticket is unknown, expired, already used or someone else's (reason 0x01).,
+  The Rex server refused the data stream: this client already has a connection to that stream (reason 0x02).,
+  The Rex server refused the data stream: the stream isn't available (reason 0x03).,
+  The Rex server refused the data stream: opening it would pass a limit (reason 0x04).,
+  The Rex server refused the data stream: the handshake was malformed or late (reason 0x05).,
+  The Rex server refused the data stream: the server failed (reason 0x06).,
+  The Rex server refused the data stream: the ticket was issued for another subprotocol (reason 0x07).,
+  The Rex server refused the data stream: an unknown reason (reason 0x7f).
+]

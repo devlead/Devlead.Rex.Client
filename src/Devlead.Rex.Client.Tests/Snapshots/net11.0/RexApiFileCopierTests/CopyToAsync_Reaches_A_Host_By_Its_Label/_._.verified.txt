@@ -1,0 +1,9 @@
+﻿{
+  Endpoints: [
+    npipe:////./pipe/rex-fake,
+    https://rex-remote.example.ts.net,
+    https://rex-remote.example.ts.net
+  ],
+  Progressed: true,
+  Sent: 3072
+}

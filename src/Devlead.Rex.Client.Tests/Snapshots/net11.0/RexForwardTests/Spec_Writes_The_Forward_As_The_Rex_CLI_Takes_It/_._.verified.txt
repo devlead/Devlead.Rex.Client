@@ -1,0 +1,5 @@
+﻿[
+  -L 127.0.0.1:8080:[::1]:80,
+  -R ~/app.sock:localhost:3000,
+  ssh-agent /run/agent.sock
+]

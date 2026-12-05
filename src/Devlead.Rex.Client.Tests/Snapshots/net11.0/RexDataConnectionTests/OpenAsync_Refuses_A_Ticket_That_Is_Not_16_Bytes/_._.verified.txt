@@ -1,0 +1,4 @@
+﻿{
+  Type: RexProtocolException,
+  Message: The Rex server issued a ticket that isn't 16 bytes of base64url: not-a-ticket
+}

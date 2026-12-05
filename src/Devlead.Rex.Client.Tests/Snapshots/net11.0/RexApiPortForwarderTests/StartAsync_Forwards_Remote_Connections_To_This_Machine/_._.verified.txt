@@ -1,0 +1,28 @@
+﻿{
+  Forwards: [
+    -R 127.0.0.1:{port}:127.0.0.1:{port} with block:00000000-0000-0000-0000-000000000002, listening on 127.0.0.1:{port} (took over: False)
+  ],
+  reply:
+hello
+echo:from the server
+bye
+,
+  Tunnels: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      SessionId: session:00000000-0000-0000-0000-000000000001,
+      Label: fwd -R 127.0.0.1:{port}:127.0.0.1:{port},
+      Flavor: listen,
+      Address: 127.0.0.1:{port},
+      Owner: client:00000000-0000-0000-0000-000000000001,
+      Options: {"address":"127.0.0.1","port":0,"client_target":"127.0.0.1:{port}"}
+    }
+  ],
+  Transfers: [
+    {
+      Kind: tunnel,
+      Path: 127.0.0.1:{port},
+      Status: 1000
+    }
+  ]
+}

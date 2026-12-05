@@ -1,0 +1,6 @@
+﻿[
+  ArgumentException: There's nothing to copy. (Parameter 'sources'),
+  FileNotFoundException: {temp}/missing.txt doesn't exist.,
+  IOException: {temp}/tree is a directory. Copy it recursively to send everything in it.,
+  IOException: Two sources are named tree, and they would land in the same place.
+]

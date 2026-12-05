@@ -1,0 +1,3 @@
+﻿{
+  Error: RexApiException: com.superlogical.fs.download_begin failed (404 not_found): path "nope.txt" not found
+}

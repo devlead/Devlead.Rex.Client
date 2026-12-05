@@ -1,0 +1,4 @@
+﻿{
+  Type: RexCopyException,
+  Message: Refused the download from the Rex server: a.txt appears twice. Nothing was changed.
+}

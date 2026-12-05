@@ -1,0 +1,14 @@
+﻿{
+  Type: RexForwardException,
+  Message: Can't reach the Rex server to forward through: Failed to connect to npipe:////./pipe/rex-fake: The fake Rex server isn't reachable.,
+  InnerException: {
+    $type: RexProtocolException,
+    Type: RexProtocolException,
+    Message: Failed to connect to npipe:////./pipe/rex-fake: The fake Rex server isn't reachable.,
+    InnerException: {
+      $type: IOException,
+      Type: IOException,
+      Message: The fake Rex server isn't reachable.
+    }
+  }
+}

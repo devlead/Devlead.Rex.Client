@@ -1,0 +1,4 @@
+﻿{
+  Type: RexForwardException,
+  Message: The Rex session session:00000000-0000-0000-0000-000000000002 was destroyed, so its forwards stopped.
+}

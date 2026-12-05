@@ -1,0 +1,4 @@
+﻿{
+  Type: RexProtocolException,
+  Message: The Rex host "Rex Odd" has no endpoint this client can connect to: tcp://10.0.0.1:7000
+}

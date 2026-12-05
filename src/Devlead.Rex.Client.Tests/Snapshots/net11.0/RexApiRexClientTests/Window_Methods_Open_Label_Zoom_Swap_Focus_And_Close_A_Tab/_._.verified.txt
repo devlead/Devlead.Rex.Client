@@ -1,0 +1,150 @@
+﻿{
+  window: {
+    WindowId: window:00000000-0000-0000-0000-000000000002,
+    BlockIds: [
+      block:00000000-0000-0000-0000-000000000002,
+      block:00000000-0000-0000-0000-000000000003,
+      block:00000000-0000-0000-0000-000000000004
+    ]
+  },
+  zoomed: [
+    true,
+    true
+  ],
+  opened: {
+    WindowId: window:00000000-0000-0000-0000-000000000002,
+    Label: Tour - More,
+    Active: true,
+    FocusedBlock: block:00000000-0000-0000-0000-000000000002,
+    ZoomedBlock: block:00000000-0000-0000-0000-000000000003,
+    Root: {
+      SplitId: split:00000000-0000-0000-0000-000000000001,
+      Direction: Vertical,
+      Ratio: 0.25,
+      Before: {
+        BlockId: block:00000000-0000-0000-0000-000000000003,
+        Label: Menu,
+        Rect: {
+          Width: 1.0,
+          Height: 0.25
+        }
+      },
+      After: {
+        SplitId: split:00000000-0000-0000-0000-000000000002,
+        Ratio: 0.6,
+        Before: {
+          BlockId: block:00000000-0000-0000-0000-000000000002,
+          Label: Status,
+          Rect: {
+            Y: 0.25,
+            Width: 0.6,
+            Height: 0.75
+          }
+        },
+        After: {
+          BlockId: block:00000000-0000-0000-0000-000000000004,
+          Label: Shell,
+          Rect: {
+            X: 0.6,
+            Y: 0.25,
+            Width: 0.4,
+            Height: 0.75
+          }
+        },
+        Rect: {
+          Y: 0.25,
+          Width: 1.0,
+          Height: 0.75
+        }
+      },
+      Rect: {
+        Width: 1.0,
+        Height: 1.0
+      }
+    },
+    Blocks: [
+      {
+        BlockId: block:00000000-0000-0000-0000-000000000003,
+        Label: Menu
+      },
+      {
+        BlockId: block:00000000-0000-0000-0000-000000000002,
+        Label: Status
+      },
+      {
+        BlockId: block:00000000-0000-0000-0000-000000000004,
+        Label: Shell
+      }
+    ]
+  },
+  Calls: [
+    {
+      Method: target.resolve,
+      Payload: {"kinds":["session"],"queries":["block:00000000-0000-0000-0000-000000000001"]}
+    },
+    {
+      Method: session.attach,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: session.new_window,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","window_label":"Tour","focus":false,"layout":{"split":{"direction":"vertical","ratio":0.25,"before":{"block":{"flavor":"com.superlogical.terminal.shell","label":"Status","options":{"command":["myapp","status"],"shell":"none","cwd":"/work"}}},"after":{"split":{"direction":"horizontal","ratio":0.6,"before":{"block":{"flavor":"com.superlogical.terminal.shell","label":"Menu","options":{"command":["myapp","menu"],"shell":"none","cwd":"/work","env":{"MYAPP_Mode":"tour"},"exit":{"on_completion":false}}}},"after":{"block":{"flavor":"com.superlogical.terminal.shell","label":"Shell","options":{"command":["git","status"],"shell":"pwsh","interactive":true}}}}}}},"idempotency_key":"{key}"}
+    },
+    {
+      Method: session.disown_block,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_ids":["block:00000000-0000-0000-0000-000000000002","block:00000000-0000-0000-0000-000000000003","block:00000000-0000-0000-0000-000000000004"]}
+    },
+    {
+      Method: session.view,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: session.set_window_label,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","window_id":"window:00000000-0000-0000-0000-000000000002","label":"Tour - More"}
+    },
+    {
+      Method: session.zoom_block,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000003"}
+    },
+    {
+      Method: session.zoom_block,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000003","zoom":true}
+    },
+    {
+      Method: session.swap_blocks,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000002","other_block_id":"block:00000000-0000-0000-0000-000000000003"}
+    },
+    {
+      Method: session.focus_block,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000002"}
+    },
+    {
+      Method: session.view,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: session.view,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: session.close_window,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","window_id":"window:00000000-0000-0000-0000-000000000002"}
+    },
+    {
+      Method: session.view,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: session.view,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    }
+  ],
+  Blocks: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000001,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: ,
+      Owned: false
+    }
+  ]
+}

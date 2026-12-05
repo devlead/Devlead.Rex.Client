@@ -1,0 +1,37 @@
+﻿{
+  Calls: [
+    {
+      Method: target.resolve,
+      Payload: {"kinds":["session"],"queries":["block:00000000-0000-0000-0000-000000000001"]}
+    },
+    {
+      Method: session.attach,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: session.new_split,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","anchor_id":"block:00000000-0000-0000-0000-000000000001","direction":"horizontal","side":"after","ratio":0.8,"focus":true,"layout":{"block":{"flavor":"com.superlogical.terminal.shell","label":"Menu","options":{"command":["myapp","menu"],"shell":"none","cwd":"/work"}}},"idempotency_key":"{key}"}
+    },
+    {
+      Method: session.disown_block,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_ids":["block:00000000-0000-0000-0000-000000000002"]}
+    },
+    {
+      Method: block.close,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000002"}
+    },
+    {
+      Method: block.close,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000002"},
+      Error: not_found
+    }
+  ],
+  Blocks: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000001,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: ,
+      Owned: false
+    }
+  ]
+}

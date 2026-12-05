@@ -1,0 +1,5 @@
+﻿{
+  Type: ArgumentException,
+  Message: 'not valid' isn't a valid app name: use 1 to 32 letters, digits and _.+- characters.,
+  ParamName: app
+}

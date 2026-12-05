@@ -1,0 +1,41 @@
+﻿{
+  Transport: Rex API (named pipe),
+  blockId: block:00000000-0000-0000-0000-000000000002,
+  Calls: [
+    {
+      Method: target.resolve,
+      Payload: {"kinds":["session"],"queries":["block:00000000-0000-0000-0000-000000000001"]}
+    },
+    {
+      Method: session.attach,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: session.new_split,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","anchor_id":"block:00000000-0000-0000-0000-000000000001","direction":"horizontal","side":"before","ratio":0.3,"focus":false,"layout":{"block":{"flavor":"com.superlogical.terminal.shell","label":"Info","options":{"command":["myapp","info"],"shell":"none","cwd":"/work"}}},"idempotency_key":"{key}"}
+    },
+    {
+      Method: session.disown_block,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_ids":["block:00000000-0000-0000-0000-000000000002"]}
+    }
+  ],
+  Blocks: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000001,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: ,
+      Owned: false
+    },
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: Info,
+      Command: [
+        myapp,
+        info
+      ],
+      WorkingDirectory: /work,
+      Owned: false
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+﻿{
+  blocks: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000001,
+      Label: 
+    },
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      Label: Details - Hello Cake
+    }
+  ],
+  Invocations: [
+    [
+      api,
+      call,
+      -s,
+      block:00000000-0000-0000-0000-000000000001,
+      session.resize_pane,
+      {"direction":"vertical","before_block_id":"block:00000000-0000-0000-0000-000000000001","after_block_id":"block:00000000-0000-0000-0000-000000000002","ratio":0.75}
+    ],
+    [
+      api,
+      call,
+      -s,
+      block:00000000-0000-0000-0000-000000000002,
+      session.set_block_label,
+      {"block_id":"block:00000000-0000-0000-0000-000000000002","label":"Details - Hello Cake"}
+    ],
+    [
+      block,
+      ls,
+      -s,
+      block:00000000-0000-0000-0000-000000000001,
+      --json
+    ]
+  ],
+  Calls: [
+    {
+      Method: session.resize_pane,
+      Payload: {"direction":"vertical","before_block_id":"block:00000000-0000-0000-0000-000000000001","after_block_id":"block:00000000-0000-0000-0000-000000000002","ratio":0.75}
+    },
+    {
+      Method: session.set_block_label,
+      Payload: {"block_id":"block:00000000-0000-0000-0000-000000000002","label":"Details - Hello Cake"}
+    }
+  ]
+}

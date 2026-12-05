@@ -1,0 +1,11 @@
+﻿{
+  Methods: [
+    session.list,
+    session.create,
+    session.attach,
+    session.new_block,
+    com.superlogical.fs.upload_begin,
+    block.close,
+    session.destroy
+  ]
+}

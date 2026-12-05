@@ -1,0 +1,39 @@
+﻿{
+  SessionId: session:00000000-0000-0000-0000-000000000001,
+  Forwards: [
+    -L 127.0.0.1:{port}:127.0.0.1:{port} with block:00000000-0000-0000-0000-000000000002, listening on 127.0.0.1:{port} (took over: False)
+  ],
+  replies: [
+    hello
+echo:one
+bye
+,
+    hello
+echo:two
+bye
+
+  ],
+  Tunnels: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      SessionId: session:00000000-0000-0000-0000-000000000001,
+      Label: fwd -L 127.0.0.1:{port}:127.0.0.1:{port},
+      Flavor: dial,
+      Target: 127.0.0.1:{port},
+      Owner: client:00000000-0000-0000-0000-000000000001,
+      Options: {"host":"127.0.0.1","port":{port},"client_address":"127.0.0.1:{port}"}
+    }
+  ],
+  Transfers: [
+    {
+      Kind: tunnel,
+      Path: 127.0.0.1:{port},
+      Status: 1000
+    },
+    {
+      Kind: tunnel,
+      Path: 127.0.0.1:{port},
+      Status: 1000
+    }
+  ]
+}

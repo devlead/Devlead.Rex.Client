@@ -1,0 +1,5 @@
+﻿<ESC>]7501;state=working:progress=100:app=myapp:msg=UnVubmluZyBIZWxsbyBDYWtl<ESC>\
+<ESC>]7501;state=blocked:id=build/test:kind=auth:app=myapp:title=VGVzdHM=:msg=U2lnbiBpbg==<ESC>\
+<ESC>]7501;state=done:app=myapp:msg=SGVsbG8gQ2FrZSBmaW5pc2hlZA==<ESC>\
+<ESC>]7501;state=clear:id=build<ESC>\
+<ESC>]7501;state=clear<ESC>\

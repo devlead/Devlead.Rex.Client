@@ -1,0 +1,5 @@
+﻿{
+  Type: RexDataRejectedException,
+  Reason: 4,
+  Message: The Rex server refused the data stream: opening it would pass a limit (reason 0x04).
+}

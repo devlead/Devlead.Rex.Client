@@ -1,0 +1,15 @@
+﻿{
+  result: {
+    Destination: {temp}
+  },
+  Invocations: [
+    [
+      cp,
+      :notes.txt,
+      {temp}
+    ]
+  ],
+  Local: [
+    notes.txt: "hello" 2026-01-02T03:04:05.0000000Z
+  ]
+}

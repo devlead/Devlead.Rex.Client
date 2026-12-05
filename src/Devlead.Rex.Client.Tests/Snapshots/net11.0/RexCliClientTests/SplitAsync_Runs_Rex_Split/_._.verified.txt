@@ -1,0 +1,49 @@
+﻿{
+  Transport: rex CLI,
+  blockId: block:00000000-0000-0000-0000-000000000002,
+  Invocations: [
+    [
+      split,
+      -b,
+      block:00000000-0000-0000-0000-000000000001,
+      --split=above,
+      --ratio,
+      10,
+      --label,
+      Command,
+      --focus=false,
+      --shell=none,
+      -c,
+      /work,
+      --json,
+      --,
+      myapp,
+      status
+    ]
+  ],
+  Calls: [
+    {
+      Method: session.new_split,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","anchor_id":"block:00000000-0000-0000-0000-000000000001","direction":"vertical","side":"before","ratio":0.1,"focus":false,"layout":{"block":{"flavor":"com.superlogical.terminal.shell","label":"Command","options":{"command":["myapp","status"],"shell":"none","cwd":"/work"}}}}
+    }
+  ],
+  Blocks: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000001,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: ,
+      Owned: false
+    },
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: Command,
+      Command: [
+        myapp,
+        status
+      ],
+      WorkingDirectory: /work,
+      Owned: true
+    }
+  ]
+}

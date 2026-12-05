@@ -1,0 +1,12 @@
+﻿{
+  Type: RexForwardException,
+  Message: The Rex server at npipe:////./pipe/rex-fake refused forward -L 127.0.0.1:{port}:127.0.0.1:{port}: session.new_block failed (400 bad_request): the fake refuses,
+  InnerException: {
+    $type: RexApiException,
+    Type: RexApiException,
+    Method: session.new_block,
+    Code: bad_request,
+    Status: 400,
+    Message: session.new_block failed (400 bad_request): the fake refuses
+  }
+}

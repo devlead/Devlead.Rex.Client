@@ -1,0 +1,110 @@
+using Devlead.Rex.Client.Sample.Commands.Events;
+using Devlead.Rex.Client.Sample.Commands.Files;
+using Devlead.Rex.Client.Sample.Commands.Forward;
+using Devlead.Rex.Client.Sample.Commands.Info;
+using Devlead.Rex.Client.Sample.Commands.Layout;
+using Devlead.Rex.Client.Sample.Commands.Status;
+using Devlead.Rex.Client.Sample.Extensions;
+
+public partial class Program
+{
+    static partial void AddServices(IServiceCollection services)
+        => services
+            .AddRexClient(appName: "rexsample")
+            .AddSample();
+
+    static partial void ConfigureApp(AppServiceConfig appServiceConfig)
+    {
+        appServiceConfig.SetApplicationName("rexsample");
+
+        appServiceConfig.AddBranch("info", info =>
+        {
+            info.SetDescription("Where the app runs, and what the Rex server knows.");
+
+            info.AddCommand<EnvCommand>("env")
+                .WithDescription("Shows the Rex environment and the transport the client factory picks.")
+                .WithExample("info", "env");
+
+            info.AddCommand<SessionsCommand>("sessions")
+                .WithDescription("Lists the server's sessions, through a direct Rex API call.")
+                .WithExample("info", "sessions");
+
+            info.AddCommand<HostsCommand>("hosts")
+                .WithDescription("Lists the hosts the server knows, through a direct Rex API call.")
+                .WithExample("info", "hosts");
+        });
+
+        appServiceConfig.AddBranch("layout", layout =>
+        {
+            layout.SetDescription("Panes, tabs and layouts.");
+
+            layout.AddCommand<SplitCommand>("split")
+                .WithDescription("Opens a pane beside this one, running a command.")
+                .WithExample("layout", "split", "--side", "below", "--ratio", "30", "git", "status");
+
+            layout.AddCommand<WindowCommand>("window")
+                .WithDescription("Opens a tab with a three-pane layout, then reads it back, relabels, zooms and swaps panes.")
+                .WithExample("layout", "window", "--keep");
+
+            layout.AddCommand<ShowCommand>("show")
+                .WithDescription("Shows the layout of the tab this pane is in.")
+                .WithExample("layout", "show");
+        });
+
+        appServiceConfig.AddBranch("files", files =>
+        {
+            files.SetDescription("Copy files to and from a Rex host.");
+
+            files.AddCommand<PushCommand>("push")
+                .WithDescription("Copies local files or folders to a Rex host.")
+                .WithExample("files", "push", "README.md", "--to", "/tmp/");
+
+            files.AddCommand<PullCommand>("pull")
+                .WithDescription("Copies files or folders from a Rex host to this machine.")
+                .WithExample("files", "pull", "/tmp/README.md", "--to", ".");
+        });
+
+        appServiceConfig.AddBranch("forward", forward =>
+        {
+            forward.SetDescription("Forward TCP ports and Unix sockets through Rex, as ssh -L and -R do.");
+
+            forward.AddCommand<StartCommand>("start")
+                .WithDescription("Starts forwards and keeps them up until Ctrl+C.")
+                .WithExample("forward", "start", "-L", "8080:localhost:80");
+
+            forward.AddCommand<ListCommand>("list")
+                .WithDescription("Lists the forwards in the session.")
+                .WithExample("forward", "list");
+
+            forward.AddCommand<CloseCommand>("close")
+                .WithDescription("Closes forwards by ID, the orphaned ones, or all of them.")
+                .WithExample("forward", "close", "--orphaned");
+
+            forward.AddCommand<ParseCommand>("parse")
+                .WithDescription("Parses forward specs without a server, showing what they listen on and connect to.")
+                .WithExample("forward", "parse", "-L", "8080:localhost:80", "-R", "9000:localhost:3000");
+        });
+
+        appServiceConfig.AddBranch("status", status =>
+        {
+            status.SetDescription("Tell Rex what the program is doing.");
+
+            status.AddCommand<ReportCommand>("report")
+                .WithDescription("Reports progress, a question and completion, which Rex shows on the pane and tab (OSC 7501).")
+                .WithExample("status", "report", "--steps", "10");
+
+            status.AddCommand<ResumeCommand>("resume")
+                .WithDescription("Asks Rex to start this program again after a restart, until Ctrl+C (OSC 7577).")
+                .WithExample("status", "resume");
+        });
+
+        appServiceConfig.AddBranch("events", events =>
+        {
+            events.SetDescription("Server, session and block events.");
+
+            events.AddCommand<WatchCommand>("watch")
+                .WithDescription("Prints the events the server sends until Ctrl+C.")
+                .WithExample("events", "watch");
+        });
+    }
+}

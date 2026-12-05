@@ -1,0 +1,5 @@
+﻿{
+  Type: ArgumentException,
+  Message: 'bin/myapp' isn't an absolute path or a bare program name.,
+  ParamName: argv
+}

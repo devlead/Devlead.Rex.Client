@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Live tests against the Rex server of the terminal they run in. They skip themselves outside Rex, and the build runs
+    them only when REX_SERVER is set, against the packed Devlead.Rex.Client.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <!-- As .editorconfig does for the unit tests, but here, so it holds where the build copies the project.
+         Test names read as sentences with underscores, and TUnit needs public test classes. -->
+    <NoWarn>$(NoWarn);CA1707;CA1515</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Devlead.Rex.Client" />
+    <Using Include="Devlead.Rex.Client.Api" />
+    <Using Include="Devlead.Rex.Client.Api.Protocol" />
+    <Using Include="Devlead.Rex.Client.Extensions" />
+    <Using Include="Devlead.Rex.Client.Files" />
+    <Using Include="Devlead.Rex.Client.Forwarding" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Using Include="Microsoft.Extensions.Logging.Abstractions" />
+    <Using Include="TUnit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="TUnit" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(RexClientFromPackage)' != 'true'">
+    <ProjectReference Include="..\Devlead.Rex.Client\Devlead.Rex.Client.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RexClientFromPackage)' == 'true'">
+    <PackageReference Include="Devlead.Rex.Client" />
+  </ItemGroup>
+
+</Project>

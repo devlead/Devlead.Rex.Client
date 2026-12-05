@@ -1,0 +1,5 @@
+﻿{
+  Type: RexDataRejectedException,
+  Reason: 1,
+  Message: The Rex server refused the data stream: the ticket is unknown, expired, already used or someone else's (reason 0x01).
+}

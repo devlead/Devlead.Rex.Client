@@ -1,0 +1,4 @@
+﻿{
+  Type: RexCopyException,
+  Message: Refused the download from the Rex server: pipe is a Fifo, which isn't a file, directory or link. Nothing was changed.
+}

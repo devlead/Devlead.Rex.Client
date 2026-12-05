@@ -1,0 +1,8 @@
+﻿{
+  Local: {
+    /tmp/app.sock:localhost:80: FormatException: Unix socket "/tmp/app.sock" can't be used on a machine that runs Windows.,
+    ~/app.sock:localhost:80: FormatException: Unix socket "~/app.sock" can't be used on a machine that runs Windows.
+  },
+  Remote: FormatException: Unix socket "/tmp/app.sock" can't be used on a machine that runs Windows.,
+  SshAgent: FormatException: An SSH agent can't be forwarded from a machine that runs Windows.
+}

@@ -1,0 +1,5 @@
+﻿[
+  1 block_owner_changed {"block_id":"block:00000000-0000-0000-0000-000000000002","owner":"client:00000000-0000-0000-0000-000000000001","reason":"create"},
+  2 connection_requested {"ref":"conn:FAKE0000000000000000000001","peer":"127.0.0.1:{port}","client":"client:00000000-0000-0000-0000-000000000001"},
+  3 block_closed {"block_id":"block:00000000-0000-0000-0000-000000000002"}
+]

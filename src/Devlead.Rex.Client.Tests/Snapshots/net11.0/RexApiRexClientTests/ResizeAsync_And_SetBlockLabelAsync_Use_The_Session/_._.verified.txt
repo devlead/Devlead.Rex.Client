@@ -1,0 +1,34 @@
+﻿{
+  Calls: [
+    {
+      Method: target.resolve,
+      Payload: {"kinds":["session"],"queries":["block:00000000-0000-0000-0000-000000000001"]}
+    },
+    {
+      Method: session.attach,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: session.resize_pane,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","direction":"horizontal","before_block_id":"block:00000000-0000-0000-0000-000000000001","after_block_id":"block:00000000-0000-0000-0000-000000000002","ratio":0.7}
+    },
+    {
+      Method: session.set_block_label,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000002","label":"Menu - Tour"}
+    }
+  ],
+  Blocks: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000001,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: ,
+      Owned: false
+    },
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: Menu - Tour,
+      Owned: false
+    }
+  ]
+}

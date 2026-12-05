@@ -1,0 +1,25 @@
+﻿{
+  Error: RexCopyException: The Rex server at npipe:////./pipe/rex-fake ended the upload with policy (4006: data stream broke a rule). Nothing was changed.,
+  Inbox: [
+    {
+      Path: /home/rex/inbox,
+      Kind: Directory,
+      Mode: OtherExecute, OtherRead, GroupExecute, GroupRead, UserExecute, UserWrite, UserRead,
+      ModifiedAt: DateTimeOffset_1
+    },
+    {
+      Path: /home/rex/inbox/notes.txt,
+      Kind: Directory,
+      Mode: OtherExecute, OtherRead, GroupExecute, GroupRead, UserExecute, UserWrite, UserRead,
+      ModifiedAt: DateTimeOffset_1
+    }
+  ],
+  Transfers: [
+    {
+      Kind: upload,
+      Path: /home/rex/inbox,
+      Status: 4006,
+      Problem: /home/rex/inbox/notes.txt would turn from a Directory into a File
+    }
+  ]
+}

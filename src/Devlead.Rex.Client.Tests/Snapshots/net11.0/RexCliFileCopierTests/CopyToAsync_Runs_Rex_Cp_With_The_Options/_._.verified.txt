@@ -1,0 +1,29 @@
+﻿{
+  result: {},
+  Invocations: [
+    [
+      -S,
+      Rex Angus,
+      cp,
+      -r,
+      -s,
+      work,
+      {temp}/tree,
+      :~/inbox
+    ]
+  ],
+  Files: [
+    {
+      Path: /home/rex/inbox,
+      Kind: Directory,
+      Mode: OtherExecute, OtherRead, GroupExecute, GroupRead, UserExecute, UserWrite, UserRead,
+      ModifiedAt: DateTimeOffset_1
+    },
+    {
+      Path: /home/rex/inbox/a.txt,
+      Content: a,
+      Mode: OtherRead, GroupRead, UserWrite, UserRead,
+      ModifiedAt: DateTimeOffset_1
+    }
+  ]
+}

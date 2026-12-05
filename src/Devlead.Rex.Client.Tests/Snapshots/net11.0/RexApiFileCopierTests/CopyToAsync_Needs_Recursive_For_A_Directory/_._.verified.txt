@@ -1,0 +1,4 @@
+﻿{
+  Type: IOException,
+  Message: {temp}/inbox is a directory. Copy it recursively to send everything in it.
+}

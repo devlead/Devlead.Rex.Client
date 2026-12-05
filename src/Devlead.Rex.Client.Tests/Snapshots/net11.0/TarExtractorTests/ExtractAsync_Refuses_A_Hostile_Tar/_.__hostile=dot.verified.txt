@@ -1,0 +1,4 @@
+﻿{
+  Type: RexCopyException,
+  Message: Refused the download from the Rex server: It names the path "a/./b.txt", which isn't a plain relative path. Nothing was changed.
+}

@@ -1,0 +1,22 @@
+﻿{
+  Reachable: {
+    result: {
+      Roots: 1,
+      Entries: 1,
+      Size: 5,
+      Destination: /home/rex
+    },
+    Transfers: 1,
+    Copied: hello
+  },
+  Forced: {
+    result: {},
+    CliRuns: 1,
+    Copied: hello
+  },
+  Unreachable: {
+    result: {},
+    CliRuns: 1,
+    Copied: hello
+  }
+}

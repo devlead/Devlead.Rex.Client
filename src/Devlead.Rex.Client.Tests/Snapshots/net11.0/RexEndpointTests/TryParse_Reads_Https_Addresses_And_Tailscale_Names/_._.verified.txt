@@ -1,0 +1,8 @@
+﻿[
+  https://rex-angus.example.ts.net => HTTPS: https://rex-angus.example.ts.net,
+  https://rex-angus.example.ts.net:8443/ => HTTPS: https://rex-angus.example.ts.net:8443,
+  HTTPS://Rex.Example.com => HTTPS: https://rex.example.com,
+  rex-angus.example.ts.net => HTTPS: https://rex-angus.example.ts.net,
+  rex-angus => not an endpoint,
+  https:// => not an endpoint
+]

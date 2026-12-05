@@ -1,0 +1,6 @@
+﻿[
+  ok,
+  policy (4006: data stream broke a rule),
+  4008: resource exhausted,
+  connection lost: connection reset
+]

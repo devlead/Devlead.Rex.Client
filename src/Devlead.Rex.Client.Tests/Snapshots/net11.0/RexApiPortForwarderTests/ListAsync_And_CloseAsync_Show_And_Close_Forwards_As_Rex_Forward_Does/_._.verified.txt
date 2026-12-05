@@ -1,0 +1,73 @@
+﻿{
+  active: [
+    {
+      SessionId: session:00000000-0000-0000-0000-000000000001,
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      Client: client:00000000-0000-0000-0000-000000000001,
+      ClientLabel: TheMachineName,
+      Listen: 127.0.0.1:{port},
+      Connect: 127.0.0.1:{port},
+      SshAgent: false
+    },
+    {
+      SessionId: session:00000000-0000-0000-0000-000000000001,
+      BlockId: block:00000000-0000-0000-0000-000000000003,
+      Direction: Remote,
+      Client: client:00000000-0000-0000-0000-000000000001,
+      ClientLabel: TheMachineName,
+      Listen: 127.0.0.1:{port},
+      Connect: 127.0.0.1:{port},
+      SshAgent: false
+    }
+  ],
+  away: [
+    {
+      SessionId: session:00000000-0000-0000-0000-000000000001,
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      State: Away,
+      Client: client:00000000-0000-0000-0000-000000000001,
+      ClientLabel: TheMachineName,
+      Listen: 127.0.0.1:{port},
+      Connect: 127.0.0.1:{port},
+      SshAgent: false
+    },
+    {
+      SessionId: session:00000000-0000-0000-0000-000000000001,
+      BlockId: block:00000000-0000-0000-0000-000000000003,
+      State: Away,
+      Direction: Remote,
+      Client: client:00000000-0000-0000-0000-000000000001,
+      ClientLabel: TheMachineName,
+      Listen: 127.0.0.1:{port},
+      Connect: 127.0.0.1:{port},
+      SshAgent: false
+    }
+  ],
+  orphaned: [
+    {
+      SessionId: session:00000000-0000-0000-0000-000000000001,
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      State: Orphaned,
+      Client: client:00000000-0000-0000-0000-000000000001,
+      Listen: 127.0.0.1:{port},
+      Connect: 127.0.0.1:{port},
+      SshAgent: false
+    },
+    {
+      SessionId: session:00000000-0000-0000-0000-000000000001,
+      BlockId: block:00000000-0000-0000-0000-000000000003,
+      State: Orphaned,
+      Direction: Remote,
+      Client: client:00000000-0000-0000-0000-000000000001,
+      Listen: 127.0.0.1:{port},
+      Connect: 127.0.0.1:{port},
+      SshAgent: false
+    }
+  ],
+  closed: [
+    block:00000000-0000-0000-0000-000000000002
+  ],
+  closedOrphans: [
+    block:00000000-0000-0000-0000-000000000003
+  ]
+}

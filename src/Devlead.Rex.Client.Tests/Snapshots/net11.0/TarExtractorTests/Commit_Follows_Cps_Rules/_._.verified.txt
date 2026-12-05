@@ -1,0 +1,19 @@
+﻿{
+  results: {
+    Merged: ok,
+    Renamed: ok,
+    Mismatch: {temp}/mismatch/tree.txt would turn from a directory into a file. Nothing was changed.,
+    TwoIntoAFile: {temp}/absent isn't a directory, so it can't take 2 entries.,
+    NotADirectory: {temp}/absent/ isn't a directory.
+  },
+  Local: [
+    into/,
+    into/tree/,
+    into/tree/a.txt: "a" 2026-03-04T05:06:07.0000000Z,
+    into/tree/kept.txt: "kept" 2026-03-04T05:06:07.0000000Z,
+    into/tree/new.txt: "new" 2026-03-04T05:06:07.0000000Z,
+    mismatch/,
+    mismatch/tree.txt/,
+    renamed.txt: "renamed" 2026-03-04T05:06:07.0000000Z
+  ]
+}

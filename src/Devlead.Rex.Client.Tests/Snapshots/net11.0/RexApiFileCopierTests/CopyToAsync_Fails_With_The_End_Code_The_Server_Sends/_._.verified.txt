@@ -1,0 +1,9 @@
+﻿{
+  Type: RexCopyException,
+  End: {
+    Status: 4008,
+    Reason: resource exhausted,
+    Description: 4008: resource exhausted
+  },
+  Message: The Rex server at npipe:////./pipe/rex-fake ended the upload with 4008: resource exhausted. Nothing was changed.
+}

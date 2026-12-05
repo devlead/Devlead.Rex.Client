@@ -1,0 +1,9 @@
+﻿{
+  Type: response,
+  Id: rt-1,
+  Error: {
+    Code: not_found,
+    Status: 404,
+    Message: block not found
+  }
+}

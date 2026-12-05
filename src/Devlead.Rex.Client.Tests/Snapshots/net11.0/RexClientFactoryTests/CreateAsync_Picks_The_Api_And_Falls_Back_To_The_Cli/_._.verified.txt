@@ -1,0 +1,6 @@
+﻿{
+  Reachable: Rex API (named pipe),
+  Forced: rex CLI,
+  Unreachable: rex CLI,
+  NoServer: rex CLI
+}

@@ -1,0 +1,8 @@
+﻿[
+  null => named pipe: npipe:////./pipe/rex-fake,
+   => named pipe: npipe:////./pipe/rex-fake,
+  Rex Angus => HTTPS: https://rex-angus.example.ts.net,
+  rex angus => HTTPS: https://rex-angus.example.ts.net,
+  https://rex-other.example.ts.net:8443 => HTTPS: https://rex-other.example.ts.net:8443,
+  rex-bare.example.ts.net => HTTPS: https://rex-bare.example.ts.net
+]

@@ -1,0 +1,24 @@
+﻿{
+  Invocations: [
+    [
+      block,
+      close,
+      block:00000000-0000-0000-0000-000000000099
+    ]
+  ],
+  Calls: [
+    {
+      Method: block.close,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000099"},
+      Error: not_found
+    }
+  ],
+  Blocks: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000001,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: ,
+      Owned: false
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+﻿{
+  result: {
+    Roots: 2,
+    Entries: 2,
+    Size: 2,
+    Destination: {temp}
+  },
+  Local: [
+    a.txt: "a" 2026-01-02T03:04:05.0000000Z,
+    b.txt: "b" 2026-01-02T03:04:05.0000000Z
+  ],
+  Transfers: [
+    {
+      Kind: download,
+      Path: logs/*.txt,
+      Status: 1000
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+﻿{
+  Type: RexProtocolException,
+  Message: There's no local Rex server to copy with: REX_SERVER isn't a named pipe or Unix socket.
+}

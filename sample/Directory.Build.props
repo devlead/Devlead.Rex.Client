@@ -1,0 +1,4 @@
+<Project>
+  <!-- The sample shares the build settings of the projects under src. -->
+  <Import Project="../src/Directory.Build.props" />
+</Project>

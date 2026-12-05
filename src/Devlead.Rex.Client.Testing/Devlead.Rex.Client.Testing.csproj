@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageDescription>In-memory Rex server and client fakes, for testing apps built on Devlead.Rex.Client.</PackageDescription>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon/devlead.rex.client.png</PackageIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Devlead.Rex.Client" />
+    <Using Include="Devlead.Rex.Client.Api" />
+    <Using Include="Devlead.Rex.Client.Api.Protocol" />
+    <Using Include="Devlead.Rex.Client.Cli" />
+    <Using Include="Devlead.Rex.Client.Files" />
+    <Using Include="System.Globalization" />
+    <Using Include="System.Text" />
+    <Using Include="System.Text.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Devlead.Rex.Client\Devlead.Rex.Client.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../icon/LICENSE.md" Pack="true" PackagePath="icon" />
+    <None Include="../../icon/devlead.rex.client.png" Pack="true" PackagePath="icon" />
+    <None Include="../../README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

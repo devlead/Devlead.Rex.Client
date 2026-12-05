@@ -1,0 +1,16 @@
+﻿{
+  *:8080:localhost:80: -L *:8080:localhost:80 (listen Tcp, target Tcp),
+  0.0.0.0:0:db.internal:5432: -L 0.0.0.0:0:db.internal:5432 (listen Tcp, target Tcp),
+  70000:localhost:80: FormatException: "70000" in forward "70000:localhost:80" isn't a valid port.,
+  80: FormatException: Forward "80" isn't [bind_address:]port:host:hostport, with a Unix socket path in place of either end.,
+  8080:/run/app.sock: -L 127.0.0.1:8080:/run/app.sock (listen Tcp, target UnixSocket),
+  8080:localhost:0: FormatException: "0" in forward "8080:localhost:0" isn't a valid port.,
+  8080:localhost:80: -L 127.0.0.1:8080:localhost:80 (listen Tcp, target Tcp),
+  8080:localhost:http: FormatException: "http" in forward "8080:localhost:http" isn't a valid port.,
+  8080:relative/app.sock: FormatException: Unix socket "relative/app.sock" in forward "8080:relative/app.sock" must be an absolute path or start with ~/ on the server.,
+  8080:~/app.sock: -L 127.0.0.1:8080:~/app.sock (listen Tcp, target UnixSocket),
+  :8080:localhost:80: FormatException: Forward ":8080:localhost:80" isn't [bind_address:]port:host:hostport, with a Unix socket path in place of either end.,
+  a:8080:b:80:c: FormatException: Forward "a:8080:b:80:c" isn't [bind_address:]port:host:hostport, with a Unix socket path in place of either end.,
+  [::1:8080:localhost:80: FormatException: Forward "[::1:8080:localhost:80" isn't [bind_address:]port:host:hostport, with a Unix socket path in place of either end.,
+  [::1]:8080:[::1]:80: -L [::1]:8080:[::1]:80 (listen Tcp, target Tcp)
+}

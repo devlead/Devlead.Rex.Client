@@ -1,0 +1,15 @@
+﻿{
+  result: {
+    Roots: 1,
+    Entries: 5,
+    Size: 10,
+    Destination: {temp}/copy
+  },
+  Local: [
+    copy/,
+    copy/empty/,
+    copy/readme.md: "readme" 2026-01-02T03:04:05.0000000Z,
+    copy/src/,
+    copy/src/main.cs: "main" 2026-01-02T03:04:05.0000000Z
+  ]
+}

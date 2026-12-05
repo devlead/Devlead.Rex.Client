@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageDescription>.NET client for Rex: open panes, tabs and layouts, copy files, forward ports and report program status, through the Rex API or the rex CLI.</PackageDescription>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon/devlead.rex.client.png</PackageIcon>
+  </PropertyGroup>
+
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Devlead.Rex.Client.Testing" />
+    <InternalsVisibleTo Include="Devlead.Rex.Client.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Using Include="System.Globalization" />
+    <Using Include="System.Text" />
+    <Using Include="System.Text.Json" />
+    <Using Include="System.Text.Json.Serialization" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../icon/LICENSE.md" Pack="true" PackagePath="icon" />
+    <None Include="../../icon/devlead.rex.client.png" Pack="true" PackagePath="icon" />
+    <None Include="../../README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

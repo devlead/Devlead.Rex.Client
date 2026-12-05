@@ -1,0 +1,10 @@
+﻿{
+  Type: RexCopyException,
+  End: {
+    Status: 4006,
+    Reason: data stream broke a rule,
+    Code: policy,
+    Description: policy (4006: data stream broke a rule)
+  },
+  Message: The Rex server at npipe:////./pipe/rex-fake ended the upload with policy (4006: data stream broke a rule). Nothing was changed.
+}

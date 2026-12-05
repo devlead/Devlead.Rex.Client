@@ -1,0 +1,20 @@
+﻿{
+  SameClient: true,
+  local:
+hello
+echo:ping
+bye
+,
+  remote:
+hello
+echo:ping
+bye
+,
+  Owners: [
+    client:00000000-0000-0000-0000-000000000001,
+    client:00000000-0000-0000-0000-000000000001
+  ],
+  CallsAfterTheDrop: [
+    session.list_blocks
+  ]
+}

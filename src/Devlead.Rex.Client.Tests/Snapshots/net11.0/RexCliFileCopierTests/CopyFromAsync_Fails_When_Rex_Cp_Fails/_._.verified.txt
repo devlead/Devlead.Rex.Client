@@ -1,0 +1,12 @@
+﻿{
+  Type: RexCliException,
+  Args: [
+    cp,
+    :nope.txt,
+    {temp}
+  ],
+  ExitCode: 1,
+  Error: path "nope.txt" not found,
+  IsNotFound: true,
+  Message: rex cp :nope.txt {temp} failed (1): path "nope.txt" not found
+}

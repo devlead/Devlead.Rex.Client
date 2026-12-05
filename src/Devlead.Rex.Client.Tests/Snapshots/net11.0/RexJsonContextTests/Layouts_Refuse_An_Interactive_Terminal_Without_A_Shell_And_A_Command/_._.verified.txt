@@ -1,0 +1,4 @@
+﻿[
+  Terminal No shell is interactive, which needs a command and a shell to run it in. (Parameter 'terminal'),
+  Terminal No command is interactive, which needs a command and a shell to run it in. (Parameter 'terminal')
+]

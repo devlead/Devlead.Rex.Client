@@ -1,0 +1,14 @@
+﻿{
+  roots: [
+    tree,
+    top.txt
+  ],
+  Local: [
+    staging/,
+    staging/top.txt: "top" 2026-03-04T05:06:07.0000000Z,
+    staging/tree/,
+    staging/tree/a.txt: "a" 2026-03-04T05:06:07.0000000Z,
+    staging/tree/sub/,
+    staging/tree/sub/b.txt: "b" 2026-03-04T05:06:07.0000000Z
+  ]
+}

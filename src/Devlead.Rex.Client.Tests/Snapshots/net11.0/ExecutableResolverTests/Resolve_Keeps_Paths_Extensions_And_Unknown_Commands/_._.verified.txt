@@ -1,0 +1,7 @@
+﻿[
+  /usr/bin/rex => /usr/bin/rex,
+  C:\tools\rex.exe => C:\tools\rex.exe,
+  rex.com => rex.com,
+  ./rex => ./rex,
+  not-a-command-on-any-path => not-a-command-on-any-path
+]

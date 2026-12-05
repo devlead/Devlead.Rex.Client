@@ -1,0 +1,16 @@
+﻿{
+  Forwards: [
+    ssh-agent /run/ssh-agent.sock with block:00000000-0000-0000-0000-000000000002, listening on /run/user/1000/rex/ssh-agent.sock (took over: False)
+  ],
+  Tunnels: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      SessionId: session:00000000-0000-0000-0000-000000000001,
+      Label: fwd ssh-agent,
+      Flavor: listen,
+      Address: /run/user/1000/rex/ssh-agent.sock,
+      Owner: client:00000000-0000-0000-0000-000000000001,
+      Options: {"ssh_agent":true,"client_target":"/run/ssh-agent.sock"}
+    }
+  ]
+}

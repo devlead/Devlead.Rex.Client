@@ -1,0 +1,11 @@
+﻿{
+  reply: reset,
+  Transfers: [
+    {
+      Kind: tunnel,
+      Path: 127.0.0.1:{port},
+      Status: 1001,
+      Problem: The remote party closed the WebSocket connection without completing the close handshake.
+    }
+  ]
+}

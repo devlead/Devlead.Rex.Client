@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- The sample isn't a library other languages consume, so names like Resume and Select are fine. -->
+    <NoWarn>$(NoWarn);CA1716</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Devlead.Rex.Client" />
+    <Using Include="Devlead.Rex.Client.Api" />
+    <Using Include="Devlead.Rex.Client.Api.Protocol" />
+    <Using Include="Devlead.Rex.Client.Extensions" />
+    <Using Include="Devlead.Rex.Client.Files" />
+    <Using Include="Devlead.Rex.Client.Forwarding" />
+    <Using Include="Devlead.Rex.Client.Sample.Commands.Settings" />
+    <Using Include="Devlead.Rex.Client.Sample.Hosting" />
+    <Using Include="Devlead.Rex.Client.Sample.Rendering" />
+    <Using Include="Devlead.Rex.Client.Terminal" />
+    <Using Include="System.ComponentModel" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Devlead.Console" />
+  </ItemGroup>
+
+  <!-- The integration test builds the sample against the packed Devlead.Rex.Client instead of the project. -->
+  <ItemGroup Condition="'$(RexClientFromPackage)' != 'true'">
+    <ProjectReference Include="..\..\src\Devlead.Rex.Client\Devlead.Rex.Client.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RexClientFromPackage)' == 'true'">
+    <PackageReference Include="Devlead.Rex.Client" />
+  </ItemGroup>
+
+</Project>

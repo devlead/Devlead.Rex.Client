@@ -1,0 +1,22 @@
+namespace Devlead.Rex.Client.Sample.Commands.Info;
+
+/// <summary>
+/// Lists the hosts the server knows, the names <c>--host</c> takes, through <see cref="RexApiClient.CallAsync"/>.
+/// </summary>
+public sealed class HostsCommand(IAnsiConsole console, RexApiConnection connection) : AsyncCommand<ApiSettings>
+{
+    public override async Task<int> ExecuteAsync(CommandContext context, ApiSettings settings, CancellationToken cancellationToken)
+    {
+        await using var api = await connection.ConnectAsync(settings.Host, cancellationToken);
+        var response = await api.CallAsync(new HostsListRequest(), cancellationToken);
+
+        var table = new Table().AddColumns("Host", "Endpoints");
+        foreach (var host in response.Hosts ?? [])
+        {
+            table.AddRow(Markup.Escape(host.Label), Markup.Escape(string.Join(", ", host.Endpoints ?? [])));
+        }
+
+        console.Write(table);
+        return 0;
+    }
+}
