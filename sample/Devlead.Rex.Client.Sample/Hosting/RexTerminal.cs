@@ -25,8 +25,11 @@ public static class RexTerminal
     public static IReadOnlyList<string> Sample(params string[] arguments)
     {
         var process = Environment.ProcessPath ?? throw new InvalidOperationException("The sample's own path isn't known.");
+
+        // Under the dotnet host the first argument is the sample's .dll. Unlike Assembly.Location, it also works in
+        // single-file and Native AOT builds, which never run under the dotnet host.
         return string.Equals(Path.GetFileNameWithoutExtension(process), "dotnet", StringComparison.OrdinalIgnoreCase)
-            ? [process, typeof(RexTerminal).Assembly.Location, .. arguments]
+            ? [process, Environment.GetCommandLineArgs()[0], .. arguments]
             : [process, .. arguments];
     }
 }

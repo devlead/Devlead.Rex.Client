@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <!-- Turns on the trim, single-file and AOT analyzers, and marks the assembly as trimmable. -->
+    <IsAotCompatible>true</IsAotCompatible>
     <PackageDescription>.NET client for Rex: open panes, tabs and layouts, copy files, forward ports and report program status, through the Rex API or the rex CLI.</PackageDescription>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon/devlead.rex.client.png</PackageIcon>

@@ -67,6 +67,49 @@ Setup(
 /*****************************
  * Tasks
  *****************************/
+
+// Local only, not part of the default chain: publishes the sample with Native AOT and lists the trim and AOT
+// warnings (IL2xxx/IL3xxx), to show how far apps built on the client are from AOT. It never fails the build.
+Task("AOT-Check")
+    .Does<BuildData>(
+        static (context, data) =>
+        {
+            var output = data.OutputPath.Combine("aot");
+            var log = output.CombineWithFilePath("warnings.log");
+            context.EnsureDirectoryExists(output);
+
+            context.DotNetPublish(
+                data.SampleProjectPath.CombineWithFilePath("Devlead.Rex.Client.Sample.csproj").FullPath,
+                new DotNetPublishSettings
+                {
+                    Runtime = System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier,
+                    OutputDirectory = output.Combine("publish"),
+                    MSBuildSettings = new DotNetMSBuildSettings()
+                        .SetConfiguration("Release")
+                        .WithProperty("PublishAot", "true")
+                        .WithProperty("TreatWarningsAsErrors", "false")
+                        .WithProperty("ILLinkTreatWarningsAsErrors", "false"),
+                    ArgumentCustomization = args => args.Append($"-flp:warningsonly;logfile={log.FullPath.Quote()}"),
+                    HandleExitCode = _ => true
+                }
+            );
+
+            var warnings = System.IO.File.Exists(log.FullPath)
+                ? System.IO.File.ReadLines(log.FullPath)
+                    .Where(line => System.Text.RegularExpressions.Regex.IsMatch(line, @"warning IL[23]\d{3}"))
+                    .Select(line => System.Text.RegularExpressions.Regex.Replace(line, @"^\s*\d+(:\d+)?>", string.Empty))
+                    .Distinct()
+                    .ToArray()
+                : [];
+
+            context.Information("AOT-Check: {0} trim/AOT warning(s), full log in {1}", warnings.Length, log.FullPath);
+            foreach (var warning in warnings)
+            {
+                context.Warning(warning);
+            }
+        }
+    );
+
 Task("NuGet-Login")
     .WithCriteria<BuildData>(static (_, data) => data.ShouldLoginNuGet())
     .Does<BuildData>(static async (context, data) =>
