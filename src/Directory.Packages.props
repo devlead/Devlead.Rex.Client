@@ -6,7 +6,7 @@
     <Verify_SponsorshipExemptionUntil>$([System.DateTime]::UtcNow.AddMonths(6).ToString('yyyy-MM'))</Verify_SponsorshipExemptionUntil>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Devlead.Console" Version="2026.11.12.1057" />
+    <PackageVersion Include="Devlead.Console" Version="2026.12.9.1106" />
     <PackageVersion Include="Devlead.Testing.MockHttp" Version="2026.11.12.1105" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
