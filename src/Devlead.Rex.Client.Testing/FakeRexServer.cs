@@ -17,6 +17,7 @@ public sealed partial class FakeRexServer : IAsyncDisposable
     private readonly List<FakeRexBlock> blocks = [];
     private readonly List<FakeRexCall> calls = [];
     private readonly Dictionary<string, FakeRexException> failures = [];
+    private readonly List<int> helloRevisions = [];
     private int lastBlock;
 
     /// <param name="hostLabel">The label of the pane the app under test runs in.</param>
@@ -34,8 +35,29 @@ public sealed partial class FakeRexServer : IAsyncDisposable
     /// <summary>The pane the app under test runs in, as REX_BLOCK.</summary>
     public string HostBlock { get; }
 
-    /// <summary>The API revision the welcome reports. Set another to test a revision mismatch.</summary>
-    public int ApiRevision { get; set; } = RexApiClient.ApiRevision;
+    /// <summary>
+    /// The newest API revision the server speaks. As a real server does, the welcome answers with the revision the hello
+    /// asked for, or this one if it's lower, and methods newer than it are unknown. Set 31 to play Rex 1.0.1.
+    /// </summary>
+    public int ApiRevision { get; set; } = RexApiRevision.Latest;
+
+    /// <summary>
+    /// The revision every welcome answers with, whatever the hello asked for, to test a server that answers wrongly.
+    /// Null answers as <see cref="ApiRevision"/> says.
+    /// </summary>
+    public int? WelcomeRevision { get; set; }
+
+    /// <summary>The revision each hello asked for, in order.</summary>
+    public IReadOnlyList<int> HelloRevisions
+    {
+        get
+        {
+            lock (gate)
+            {
+                return [.. helloRevisions];
+            }
+        }
+    }
 
     /// <summary>Whether <see cref="Connect"/> succeeds. Set false to test the fallback to the rex CLI.</summary>
     public bool Reachable { get; set; } = true;

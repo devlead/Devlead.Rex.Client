@@ -1,0 +1,20 @@
+﻿{
+  text:
+$ dotnet --version
+11.0.100
+$ ,
+  Calls: [
+    {
+      Method: target.resolve,
+      Payload: {"kinds":["session"],"queries":["block:00000000-0000-0000-0000-000000000001"]}
+    },
+    {
+      Method: session.attach,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: com.superlogical.terminal.format,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000001","args":{"format":"text","trim":true,"max_bytes":262144}}
+    }
+  ]
+}

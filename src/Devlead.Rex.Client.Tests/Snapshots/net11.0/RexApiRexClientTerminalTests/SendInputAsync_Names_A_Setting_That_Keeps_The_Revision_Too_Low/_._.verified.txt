@@ -1,0 +1,9 @@
+﻿{
+  Type: RexUnsupportedException,
+  Feature: {
+    Name: Sending input to a terminal,
+    Revision: 41
+  },
+  ConnectionRevision: 31,
+  Message: Sending input to a terminal needs Rex API revision 41 or newer, but this connection uses revision 31. This client is set to Exact(31); allow revision 41 with RexApiRevision.Negotiate or a higher Range maximum.
+}

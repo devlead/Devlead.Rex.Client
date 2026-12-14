@@ -5,7 +5,7 @@ namespace Devlead.Rex.Client.Api;
 /// <summary>
 /// Turns a host, as rex -S takes it, into a server endpoint: the local server, a host's label, or an address.
 /// </summary>
-public sealed class RexHostResolver(RexEnvironment environment, IRexStreamConnector connector)
+public sealed class RexHostResolver(RexEnvironment environment, IRexStreamConnector connector, RexClientOptions? options = null)
 {
     /// <param name="host">Null or empty for the local server (REX_SERVER), a label from rex hosts, or an address.</param>
     /// <param name="cancellationToken">Cancels the lookup.</param>
@@ -29,8 +29,7 @@ public sealed class RexHostResolver(RexEnvironment environment, IRexStreamConnec
 
         if (Local() is { } local)
         {
-            await using var api = await RexApiClient.ConnectAsync(
-                connector, local, RexClientIdentity.Name, RexClientIdentity.Version, cancellationToken);
+            await using var api = await RexApiClient.ConnectAsync(connector, local, RexClientIdentity.Connect(options), cancellationToken);
             var hosts = await api.CallAsync(new HostsListRequest(), cancellationToken);
 
             if (hosts.Hosts?.FirstOrDefault(listed => string.Equals(listed.Label, host, StringComparison.OrdinalIgnoreCase)) is { } match)

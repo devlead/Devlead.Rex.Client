@@ -20,8 +20,17 @@ public static class RexClientServiceCollectionExtensions
         /// to and from Rex hosts, <see cref="IRexPortForwarder"/> for forwarding ports and sockets through them, the process's <see cref="RexEnvironment"/>, and the OSC 7501 / 7577 reporters for the console. Services already registered, such as test fakes, are kept.
         /// </summary>
         /// <param name="appName">The program's name in status reports, such as cargo: up to 32 letters, digits and _.+- characters.</param>
-        public IServiceCollection AddRexClient(string appName)
+        /// <param name="configure">
+        /// Sets how the clients connect, such as <see cref="RexClientOptions.Revision"/>. Options already registered are kept.
+        /// </param>
+        public IServiceCollection AddRexClient(string appName, Action<RexClientOptions>? configure = null)
         {
+            services.TryAddSingleton(_ =>
+            {
+                var options = new RexClientOptions();
+                configure?.Invoke(options);
+                return options;
+            });
             services.TryAddSingleton(_ => RexEnvironment.FromProcess());
             services.TryAddSingleton<IRexStreamConnector, RexStreamConnector>();
             services.TryAddSingleton<IRexCliRunner, RexCliRunner>();

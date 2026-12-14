@@ -166,12 +166,19 @@ public sealed partial class FakeRexServer
         }
 
         var (connection, resumed) = Hello(frame);
+        int revision;
+        lock (gate)
+        {
+            helloRevisions.Add(frame.ApiRevision);
+            revision = WelcomeRevision ?? Math.Min(frame.ApiRevision, ApiRevision);
+        }
+
         await SendAsync(
             socket,
             JsonSerializer.SerializeToUtf8Bytes(
                 new RexFrame.Welcome(
                     RexFrame.Welcome.TypeName,
-                    ApiRevision,
+                    revision,
                     new(connection.Client.Id, connection.Client.ReconnectToken, resumed ? true : null)),
                 RexJsonContext.Default.Welcome),
             cancellationToken);

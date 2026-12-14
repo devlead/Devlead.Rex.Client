@@ -1,0 +1,19 @@
+﻿{
+  Revision: Negotiate,
+  ServerApiRevision: 31,
+  HelloRevisions: [
+    41
+  ],
+  Features: [
+    {
+      Name: Sending input to a terminal,
+      Revision: 41,
+      Supported: false
+    },
+    {
+      Name: Capturing part of a terminal,
+      Revision: 41,
+      Supported: false
+    }
+  ]
+}

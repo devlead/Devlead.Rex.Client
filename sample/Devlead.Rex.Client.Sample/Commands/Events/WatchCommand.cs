@@ -11,15 +11,15 @@ public sealed class WatchCommand(
     RexEnvironment environment,
     RexApiConnection connection,
     ConsoleCancellation cancellation)
-    : AsyncCommand<ApiSettings>
+    : AsyncCommand<ApiConnectionSettings>
 {
     private const int PayloadWidth = 100;
 
-    public override Task<int> ExecuteAsync(CommandContext context, ApiSettings settings, CancellationToken cancellationToken)
+    public override Task<int> ExecuteAsync(CommandContext context, ApiConnectionSettings settings, CancellationToken cancellationToken)
         => cancellation.RunAsync(
             async stopping =>
             {
-                await using var api = await connection.ConnectAsync(settings.Host, stopping);
+                await using var api = await connection.ConnectAsync(settings.Host, settings.Revision, stopping);
 
                 // Handlers run on the connection's read loop, so hand events to a channel rather than print there.
                 var events = Channel.CreateUnbounded<RexEvent>(new UnboundedChannelOptions { SingleReader = true });

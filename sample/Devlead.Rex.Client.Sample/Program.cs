@@ -4,6 +4,7 @@ using Devlead.Rex.Client.Sample.Commands.Forward;
 using Devlead.Rex.Client.Sample.Commands.Info;
 using Devlead.Rex.Client.Sample.Commands.Layout;
 using Devlead.Rex.Client.Sample.Commands.Status;
+using Devlead.Rex.Client.Sample.Commands.Terminal;
 using Devlead.Rex.Client.Sample.Extensions;
 
 public partial class Program
@@ -28,6 +29,10 @@ public partial class Program
             info.AddCommand<SessionsCommand>("sessions")
                 .WithDescription("Lists the server's sessions, through a direct Rex API call.")
                 .WithExample("info", "sessions");
+
+            info.AddCommand<ServerCommand>("server")
+                .WithDescription("Shows the server's version, API revision, sessions and Tailscale status, as rex server status does.")
+                .WithExample("info", "server", "--host", "Rex Angus");
 
             info.AddCommand<HostsCommand>("hosts")
                 .WithDescription("Lists the hosts the server knows, through a direct Rex API call.")
@@ -96,6 +101,19 @@ public partial class Program
             status.AddCommand<ResumeCommand>("resume")
                 .WithDescription("Asks Rex to start this program again after a restart, until Ctrl+C (OSC 7577).")
                 .WithExample("status", "resume");
+        });
+
+        appServiceConfig.AddBranch("terminal", terminal =>
+        {
+            terminal.SetDescription("Type into a terminal and read its text.");
+
+            terminal.AddCommand<SendCommand>("send")
+                .WithDescription("Pastes text into a terminal and presses Enter, in one write. Needs API revision 41.")
+                .WithExample("terminal", "send", "echo hello");
+
+            terminal.AddCommand<CaptureCommand>("capture")
+                .WithDescription("Prints a terminal's text, or only its live screen with --area screen (API revision 41).")
+                .WithExample("terminal", "capture", "--area", "screen");
         });
 
         appServiceConfig.AddBranch("events", events =>

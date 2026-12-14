@@ -1,0 +1,19 @@
+﻿{
+  Text:
+echo hello
+<ctrl+c>,
+  Calls: [
+    {
+      Method: target.resolve,
+      Payload: {"kinds":["session"],"queries":["block:00000000-0000-0000-0000-000000000001"]}
+    },
+    {
+      Method: session.attach,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: com.superlogical.terminal.input,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000001","args":{"parts":[{"text":"echo "},{"paste":"hello"},{"key":"enter"},{"key":"ctrl\u002Bc"}]}}
+    }
+  ]
+}

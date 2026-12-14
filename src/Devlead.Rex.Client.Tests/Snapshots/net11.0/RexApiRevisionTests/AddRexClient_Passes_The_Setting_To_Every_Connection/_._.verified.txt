@@ -1,0 +1,7 @@
+﻿{
+  Transport: Rex API (named pipe),
+  revision: 31,
+  HelloRevisions: [
+    31
+  ]
+}
