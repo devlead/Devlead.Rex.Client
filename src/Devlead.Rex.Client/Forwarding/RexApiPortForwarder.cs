@@ -15,7 +15,8 @@ public sealed class RexApiPortForwarder(
     IRexStreamConnector connector,
     RexEnvironment environment,
     TimeProvider time,
-    ILogger<RexApiPortForwarder> logger) : IRexPortForwarder
+    ILogger<RexApiPortForwarder> logger,
+    RexClientOptions? options = null) : IRexPortForwarder
 {
     /// <summary>The label of a session created for forwards on a server that has none.</summary>
     public const string SessionLabel = "rex forward";
@@ -140,8 +141,7 @@ public sealed class RexApiPortForwarder(
     /// <summary>This process's pane, when forwarding through the server it runs under, as REX_BLOCK picks the session.</summary>
     private string? ContextBlock(RexForwardOptions options) => string.IsNullOrEmpty(options.Host) ? environment.Block : null;
 
-    private static RexConnectOptions Identity()
-        => new(RexClientIdentity.Name, RexClientIdentity.Version, Environment.MachineName);
+    private RexConnectOptions Identity() => RexClientIdentity.Connect(options, Environment.MachineName);
 
     private async Task<RexApiClient> ConnectAsync(string? host, RexConnectOptions identity, CancellationToken cancellationToken)
     {

@@ -8,13 +8,16 @@ namespace Devlead.Rex.Client.Api;
 /// Talks to the Rex server's control API in-process, over a stream from an <see cref="IRexStreamConnector"/>.
 /// </summary>
 /// <remarks>
-/// The wire protocol isn't documented by Rex; this follows what the rex CLI sends (API revision 31):
+/// The wire protocol isn't documented by Rex; this follows what the rex CLI sends (API revisions 31 to 41):
 /// an HTTP WebSocket upgrade to /api/control with subprotocol rex.control.v1, a hello/welcome handshake,
 /// then JSON requests {type: request, id, method, payload} answered by {type: response, id, payload | error}.
 /// </remarks>
 public sealed partial class RexApiClient : IAsyncDisposable
 {
-    public const int ApiRevision = 31;
+    /// <summary>The revision this library spoke before it could negotiate one.</summary>
+    [Obsolete("Use RexApiRevision.Oldest and RexApiRevision.Latest for what this library speaks, and ServerApiRevision for what a connection uses.")]
+    public const int ApiRevision = RexApiRevision.Oldest;
+
     public const string Subprotocol = "rex.control.v1";
     public const string ControlPath = "/api/control";
 
@@ -52,13 +55,25 @@ public sealed partial class RexApiClient : IAsyncDisposable
     /// <summary>Whether the connection resumed an earlier client, keeping its ID, attachments and blocks.</summary>
     public bool Resumed { get; private set; }
 
+    /// <summary>The API revision the server answered with, which this connection uses.</summary>
+    public int ServerApiRevision { get; private set; }
+
+    /// <summary>The setting the connection was made with.</summary>
+    public RexApiRevision Revision { get; private set; } = RexApiRevision.Default;
+
+    /// <summary>Whether this connection's revision has <paramref name="feature"/>.</summary>
+    public bool Supports(RexApiFeature feature) => ServerApiRevision >= feature.Revision;
+
+    /// <exception cref="RexUnsupportedException">This connection's revision doesn't have <paramref name="feature"/>.</exception>
+    internal void ThrowIfUnsupported(RexApiFeature feature) => RexUnsupportedException.ThrowIfUnsupported(feature, ServerApiRevision, Revision);
+
     /// <summary>Completes when the connection closes, whether the server closed it, it dropped, or it was disposed.</summary>
     public Task Closed => closed.Task;
 
     /// <summary>
     /// Connects to the server at <paramref name="endpoint"/> and completes the handshake.
     /// </summary>
-    /// <exception cref="RexProtocolException">The server can't be reached, or speaks another protocol revision.</exception>
+    /// <exception cref="RexProtocolException">The server can't be reached, or answers with a revision <see cref="RexApiRevision.Default"/> doesn't accept.</exception>
     public static Task<RexApiClient> ConnectAsync(
         IRexStreamConnector connector,
         RexEndpoint endpoint,
@@ -71,7 +86,7 @@ public sealed partial class RexApiClient : IAsyncDisposable
     /// Connects to the server at <paramref name="endpoint"/> and completes the handshake, resuming the client that
     /// <see cref="RexConnectOptions.ReconnectToken"/> names if the server still has it.
     /// </summary>
-    /// <exception cref="RexProtocolException">The server can't be reached, or speaks another protocol revision.</exception>
+    /// <exception cref="RexProtocolException">The server can't be reached, or answers with a revision <see cref="RexConnectOptions.Revision"/> doesn't accept.</exception>
     public static async Task<RexApiClient> ConnectAsync(
         IRexStreamConnector connector,
         RexEndpoint endpoint,

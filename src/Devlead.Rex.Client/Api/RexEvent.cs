@@ -28,6 +28,16 @@ public closed record RexEvent
         public const string BlockClosed = "block_closed";
         public const string BlockOwnerChanged = "block_owner_changed";
         public const string SessionDestroyed = "session_destroyed";
+
+        /// <summary>The block a block event, such as <see cref="BlockClosed"/>, is about. Null for other events.</summary>
+        public string? BlockId => TryGetString(Payload, "block_id", out var blockId) ? blockId : null;
+
+        /// <summary>
+        /// Why a <see cref="BlockClosed"/> block closed, such as request when a client closed it. Servers before API
+        /// revision 41 don't say, so it's null there, as it is for other events.
+        /// </summary>
+        public string? BlockClosedReason
+            => Type == BlockClosed && TryGetString(Payload, "reason", out var reason) ? reason : null;
     }
 
     /// <summary>An event a block sent, such as a tunnel's connection_requested.</summary>

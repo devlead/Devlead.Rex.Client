@@ -11,7 +11,8 @@ public sealed partial class RexClientFactory(
     IRexStreamConnector connector,
     RexCliClient cli,
     ILoggerFactory loggerFactory,
-    ILogger<RexClientFactory> logger) : IRexClientFactory
+    ILogger<RexClientFactory> logger,
+    RexClientOptions? options = null) : IRexClientFactory
 {
     public async Task<IRexClient> CreateAsync(bool forceCli, CancellationToken cancellationToken)
     {
@@ -22,8 +23,7 @@ public sealed partial class RexClientFactory(
 
         try
         {
-            var api = await RexApiClient.ConnectAsync(
-                connector, endpoint, RexClientIdentity.Name, RexClientIdentity.Version, cancellationToken);
+            var api = await RexApiClient.ConnectAsync(connector, endpoint, RexClientIdentity.Connect(options), cancellationToken);
             return new RexApiRexClient(api, cli, loggerFactory.CreateLogger<RexApiRexClient>());
         }
         catch (RexProtocolException ex)

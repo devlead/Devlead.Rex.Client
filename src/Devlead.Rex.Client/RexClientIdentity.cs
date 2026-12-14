@@ -1,4 +1,5 @@
 using System.Reflection;
+using Devlead.Rex.Client.Api;
 
 namespace Devlead.Rex.Client;
 
@@ -12,4 +13,8 @@ internal static class RexClientIdentity
     public static string Name => App?.Name ?? "Devlead.Rex.Client";
 
     public static string Version => App?.Version?.ToString() ?? "0.0.0";
+
+    /// <summary>The hello for this app, accepting the revisions <paramref name="options"/> sets.</summary>
+    public static RexConnectOptions Connect(RexClientOptions? options, string? label = null)
+        => new(Name, Version, label, Revision: options?.Revision);
 }

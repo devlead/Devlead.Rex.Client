@@ -1,0 +1,122 @@
+﻿[
+  {
+    Setting: Exact(31),
+    Server: revision 30,
+    Asked: 31,
+    Result: The Rex server answered with API revision 30, but this client is set to Exact(31), which accepts only revision 31. This library needs a server on revision 31 or newer, as Rex 1.0.1 speaks; update the server.
+  },
+  {
+    Setting: Exact(31),
+    Server: revision 31 (Rex 1.0.1),
+    Asked: 31,
+    Result: connected at 31
+  },
+  {
+    Setting: Exact(31),
+    Server: revision 41 (Rex 1.0.2-preview.3),
+    Asked: 31,
+    Result: connected at 31
+  },
+  {
+    Setting: Exact(31),
+    Server: revision 42,
+    Asked: 31,
+    Result: connected at 31
+  },
+  {
+    Setting: Exact(31),
+    Server: answers 42 to anything,
+    Asked: 31,
+    Result: The Rex server answered with API revision 42, but this client is set to Exact(31), which accepts only revision 31. The server answered with a newer revision than the client asked for, which a Rex server shouldn't do.
+  },
+  {
+    Setting: Exact(41),
+    Server: revision 30,
+    Asked: 41,
+    Result: The Rex server answered with API revision 30, but this client is set to Exact(41), which accepts only revision 41. This library needs a server on revision 31 or newer, as Rex 1.0.1 speaks; update the server.
+  },
+  {
+    Setting: Exact(41),
+    Server: revision 31 (Rex 1.0.1),
+    Asked: 41,
+    Result: The Rex server answered with API revision 31, but this client is set to Exact(41), which accepts only revision 41. The server is older than the setting allows: update it, or accept revision 31 with RexApiRevision.Negotiate or a lower Range minimum.
+  },
+  {
+    Setting: Exact(41),
+    Server: revision 41 (Rex 1.0.2-preview.3),
+    Asked: 41,
+    Result: connected at 41
+  },
+  {
+    Setting: Exact(41),
+    Server: revision 42,
+    Asked: 41,
+    Result: connected at 41
+  },
+  {
+    Setting: Exact(41),
+    Server: answers 42 to anything,
+    Asked: 41,
+    Result: The Rex server answered with API revision 42, but this client is set to Exact(41), which accepts only revision 41. The server answered with a newer revision than the client asked for, which a Rex server shouldn't do.
+  },
+  {
+    Setting: Range(31, 41),
+    Server: revision 30,
+    Asked: 41,
+    Result: The Rex server answered with API revision 30, but this client is set to Range(31, 41), which accepts revisions 31 to 41. This library needs a server on revision 31 or newer, as Rex 1.0.1 speaks; update the server.
+  },
+  {
+    Setting: Range(31, 41),
+    Server: revision 31 (Rex 1.0.1),
+    Asked: 41,
+    Result: connected at 31
+  },
+  {
+    Setting: Range(31, 41),
+    Server: revision 41 (Rex 1.0.2-preview.3),
+    Asked: 41,
+    Result: connected at 41
+  },
+  {
+    Setting: Range(31, 41),
+    Server: revision 42,
+    Asked: 41,
+    Result: connected at 41
+  },
+  {
+    Setting: Range(31, 41),
+    Server: answers 42 to anything,
+    Asked: 41,
+    Result: The Rex server answered with API revision 42, but this client is set to Range(31, 41), which accepts revisions 31 to 41. The server answered with a newer revision than the client asked for, which a Rex server shouldn't do.
+  },
+  {
+    Setting: Negotiate,
+    Server: revision 30,
+    Asked: 41,
+    Result: The Rex server answered with API revision 30, but this client is set to Negotiate, which accepts revisions 31 to 41. This library needs a server on revision 31 or newer, as Rex 1.0.1 speaks; update the server.
+  },
+  {
+    Setting: Negotiate,
+    Server: revision 31 (Rex 1.0.1),
+    Asked: 41,
+    Result: connected at 31
+  },
+  {
+    Setting: Negotiate,
+    Server: revision 41 (Rex 1.0.2-preview.3),
+    Asked: 41,
+    Result: connected at 41
+  },
+  {
+    Setting: Negotiate,
+    Server: revision 42,
+    Asked: 41,
+    Result: connected at 41
+  },
+  {
+    Setting: Negotiate,
+    Server: answers 42 to anything,
+    Asked: 41,
+    Result: The Rex server answered with API revision 42, but this client is set to Negotiate, which accepts revisions 31 to 41. The server answered with a newer revision than the client asked for, which a Rex server shouldn't do.
+  }
+]

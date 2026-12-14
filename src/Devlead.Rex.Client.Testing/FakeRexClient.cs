@@ -4,8 +4,12 @@ namespace Devlead.Rex.Client.Testing;
 /// An <see cref="IRexClient"/> that calls a <see cref="FakeRexServer"/> directly, for app tests that don't care
 /// how the app reaches Rex. It sends the same requests as the API client, so the server records the same calls.
 /// </summary>
-public sealed class FakeRexClient(FakeRexServer server) : IRexClient
+/// <param name="server">The server it calls.</param>
+/// <param name="revision">The API revisions it accepts, as a real client's setting does. Null means <see cref="RexApiRevision.Default"/>.</param>
+public sealed class FakeRexClient(FakeRexServer server, RexApiRevision? revision = null) : IRexClient
 {
+    private readonly RexApiRevision revision = revision ?? RexApiRevision.Default;
+
     public string Transport => "fake Rex";
 
     public async Task<string> SplitAsync(
@@ -103,6 +107,27 @@ public sealed class FakeRexClient(FakeRexServer server) : IRexClient
         {
             // Already closed, as the real clients allow.
         }
+    }
+
+    /// <summary>The revision the server's <see cref="FakeRexServer.ApiRevision"/> and the setting agree on.</summary>
+    public Task<int> GetApiRevisionAsync(CancellationToken cancellationToken)
+        => Task.FromResult(Math.Min(server.ApiRevision, revision.Highest));
+
+    public async Task SendInputAsync(string blockId, IReadOnlyList<RexInput> parts, CancellationToken cancellationToken)
+    {
+        RexTerminalSupport.CheckInput(parts, await GetApiRevisionAsync(cancellationToken), revision);
+        Call(TerminalInputRequest.From(server.SessionId, blockId, parts));
+    }
+
+    public async Task<string> CaptureAsync(string blockId, RexCapture? capture, CancellationToken cancellationToken)
+    {
+        capture ??= new RexCapture();
+        RexTerminalSupport.CheckCapture(capture, await GetApiRevisionAsync(cancellationToken), revision);
+        return await RexTerminalSupport.ReadAllAsync(
+            Call(TerminalFormatRequest.From(server.SessionId, blockId, capture)),
+            (id, offset, _) => Task.FromResult(
+                Call(new TerminalBlobReadRequest(server.SessionId, blockId, new(id, offset, TerminalFormatRequest.MaxBytes)))),
+            cancellationToken);
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
