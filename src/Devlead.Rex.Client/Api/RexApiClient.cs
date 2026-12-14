@@ -14,10 +14,6 @@ namespace Devlead.Rex.Client.Api;
 /// </remarks>
 public sealed partial class RexApiClient : IAsyncDisposable
 {
-    /// <summary>The revision this library spoke before it could negotiate one.</summary>
-    [Obsolete("Use RexApiRevision.Oldest and RexApiRevision.Latest for what this library speaks, and ServerApiRevision for what a connection uses.")]
-    public const int ApiRevision = RexApiRevision.Oldest;
-
     public const string Subprotocol = "rex.control.v1";
     public const string ControlPath = "/api/control";
 
