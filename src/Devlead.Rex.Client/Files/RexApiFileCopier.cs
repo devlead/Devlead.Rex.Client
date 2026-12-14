@@ -11,7 +11,8 @@ namespace Devlead.Rex.Client.Files;
 public sealed partial class RexApiFileCopier(
     RexHostResolver hosts,
     IRexStreamConnector connector,
-    ILogger<RexApiFileCopier> logger) : IRexFileCopier
+    ILogger<RexApiFileCopier> logger,
+    RexClientOptions? options = null) : IRexFileCopier
 {
     // When the server ends an upload early, the send fails first; its close follows right after.
     private static readonly TimeSpan EndAfterFailedSend = TimeSpan.FromSeconds(5);
@@ -120,8 +121,7 @@ public sealed partial class RexApiFileCopier(
         try
         {
             var endpoint = await hosts.ResolveAsync(host, cancellationToken);
-            var api = await RexApiClient.ConnectAsync(
-                connector, endpoint, RexClientIdentity.Name, RexClientIdentity.Version, cancellationToken);
+            var api = await RexApiClient.ConnectAsync(connector, endpoint, RexClientIdentity.Connect(options), cancellationToken);
             return (endpoint, api);
         }
         catch (RexProtocolException ex)

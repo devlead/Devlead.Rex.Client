@@ -1,0 +1,50 @@
+﻿{
+  text:
+echo hi
+,
+  Invocations: [
+    [
+      server,
+      status,
+      --json
+    ],
+    [
+      block,
+      call,
+      -b,
+      block:00000000-0000-0000-0000-000000000001,
+      input,
+      {"parts":[{"paste":"echo hi"},{"key":"enter"}]}
+    ],
+    [
+      block,
+      call,
+      -b,
+      block:00000000-0000-0000-0000-000000000001,
+      format,
+      {"format":"text","trim":true,"area":{"to":"cursor"},"max_bytes":262144}
+    ],
+    [
+      block,
+      call,
+      -b,
+      block:00000000-0000-0000-0000-000000000001,
+      blob_read,
+      {"id":1,"offset":6,"max_bytes":262144}
+    ]
+  ],
+  Calls: [
+    {
+      Method: com.superlogical.terminal.input,
+      Payload: {"block_id":"block:00000000-0000-0000-0000-000000000001","args":{"parts":[{"paste":"echo hi"},{"key":"enter"}]}}
+    },
+    {
+      Method: com.superlogical.terminal.format,
+      Payload: {"block_id":"block:00000000-0000-0000-0000-000000000001","args":{"format":"text","trim":true,"area":{"to":"cursor"},"max_bytes":262144}}
+    },
+    {
+      Method: com.superlogical.terminal.blob_read,
+      Payload: {"block_id":"block:00000000-0000-0000-0000-000000000001","args":{"id":1,"offset":6,"max_bytes":262144}}
+    }
+  ]
+}

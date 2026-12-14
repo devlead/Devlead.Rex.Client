@@ -10,4 +10,10 @@ namespace Devlead.Rex.Client.Api;
 /// The <see cref="RexApiClient.ReconnectToken"/> of a client whose connection dropped. If the server still has it, the new
 /// connection resumes it, with the same ID, attachments and blocks.
 /// </param>
-public sealed record RexConnectOptions(string ClientName, string ClientVersion, string? Label = null, string? ReconnectToken = null);
+/// <param name="Revision">The API revisions to accept. Null means <see cref="RexApiRevision.Default"/>.</param>
+public sealed record RexConnectOptions(
+    string ClientName,
+    string ClientVersion,
+    string? Label = null,
+    string? ReconnectToken = null,
+    RexApiRevision? Revision = null);

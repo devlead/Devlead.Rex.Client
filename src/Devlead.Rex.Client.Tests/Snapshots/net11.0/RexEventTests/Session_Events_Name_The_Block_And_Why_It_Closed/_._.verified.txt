@@ -1,0 +1,15 @@
+﻿[
+  {
+    Type: block_closed,
+    BlockId: block:2,
+    BlockClosedReason: request
+  },
+  {
+    Type: block_closed,
+    BlockId: block:3
+  },
+  {
+    Type: block_owner_changed,
+    BlockId: block:4
+  }
+]

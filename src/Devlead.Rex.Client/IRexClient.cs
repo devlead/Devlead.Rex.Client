@@ -86,4 +86,39 @@ public interface IRexClient : IAsyncDisposable
     /// so cleanup can carry on.
     /// </summary>
     Task CloseWindowAsync(string blockId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The Rex server's version, API revisions, process, sessions, listeners and Tailscale state, as rex server status
+    /// shows them. Every revision supports it.
+    /// </summary>
+    Task<RexServerStatus> GetServerStatusAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The Rex API revision this client's calls use: the one its connection settled on, or the server's for the CLI.
+    /// Compare it with <see cref="Api.RexApiFeature.Revision"/>, or use <see cref="SupportsAsync"/>.
+    /// </summary>
+    Task<int> GetApiRevisionAsync(CancellationToken cancellationToken);
+
+    /// <summary>Whether <paramref name="feature"/> works through this client, so a caller can pick another way first.</summary>
+    async Task<bool> SupportsAsync(Api.RexApiFeature feature, CancellationToken cancellationToken)
+        => await GetApiRevisionAsync(cancellationToken) >= feature.Revision;
+
+    /// <summary>
+    /// Sends <paramref name="parts"/> to the terminal <paramref name="blockId"/> in one write, as if typed: text, pastes
+    /// and keys. <see cref="RexInput.Submit"/> pastes a command and presses Enter.
+    /// </summary>
+    /// <exception cref="Api.RexUnsupportedException">
+    /// The revision is older than <see cref="Api.RexApiFeature.TerminalInput"/> needs. Nothing was sent.
+    /// </exception>
+    Task SendInputAsync(string blockId, IReadOnlyList<RexInput> parts, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Reads the text of the terminal <paramref name="blockId"/>: its scrollback and live screen, or the part
+    /// <see cref="RexCapture.Area"/> names. Null <paramref name="capture"/> trims line ends and reads everything.
+    /// </summary>
+    /// <exception cref="Api.RexUnsupportedException">
+    /// <see cref="RexCapture.Area"/> is set and the revision is older than <see cref="Api.RexApiFeature.TerminalCaptureArea"/>
+    /// needs. Nothing was sent.
+    /// </exception>
+    Task<string> CaptureAsync(string blockId, RexCapture? capture, CancellationToken cancellationToken);
 }

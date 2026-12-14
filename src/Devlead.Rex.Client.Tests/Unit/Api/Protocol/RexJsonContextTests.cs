@@ -112,4 +112,29 @@ public class RexJsonContextTests
             }
         }
     }
+
+    [Test]
+    public async Task Server_Status_Reads_The_Api_And_Cli_Shapes()
+    {
+        // Given, trimmed from server.status on revision 41 and rex server status --json on 1.0.1
+        const string Api = """
+            {"pid":101,"instance_id":"instance-1","host_id":"host-1","started_at":"2026-12-14T10:02:55.8101663Z","exit_empty":false,
+             "session_count":2,"api_revision":41,"config":{"generation":1,"hash":""},"pairing":{"state":"off"},
+             "tailscale":{"state":"running","dns_name":"rex-box.example.ts.net","tailnet_name":"example","https":{"state":"available","url":"https://rex-box.example.ts.net"}},
+             "listeners":[{"endpoint":"npipe:////./pipe/rex","addresses":["pipe-rex"],"transport":"named_pipe","admission":"peer_credentials","primary":true}]}
+            """;
+        const string Cli = """
+            {"endpoint":"unix:///run/user/1000/rex/server.sock","pid":202,"instance_id":"instance-2","host_id":"host-2",
+             "started_at":"2026-12-14T08:17:09.058934788Z","rex_version":"1.0.1","api_revision":31,"exit_empty":false,"session_count":1,
+             "log_path":"/home/user/.local/state/rex/server.log","tailscale":{"state":"off"},
+             "listeners":[{"endpoint":"unix:///run/user/1000/rex/server.sock","transport":"unix","primary":true}],"you":{"kind":"unix_peer"}}
+            """;
+
+        // When
+        var api = JsonSerializer.Deserialize(Api, RexJsonContext.Default.ServerStatusResponse);
+        var cli = JsonSerializer.Deserialize(Cli, RexJsonContext.Default.ServerStatusResponse);
+
+        // Then
+        await Verify(new { api, cli });
+    }
 }

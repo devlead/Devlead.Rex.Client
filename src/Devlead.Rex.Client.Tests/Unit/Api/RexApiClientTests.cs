@@ -19,10 +19,10 @@ public class RexApiClientTests
     }
 
     [Test]
-    public async Task ConnectAsync_Rejects_Another_Api_Revision()
+    public async Task ConnectAsync_Rejects_A_Revision_It_Did_Not_Ask_For()
     {
         // Given
-        await using var server = new FakeRexServer { ApiRevision = RexApiClient.ApiRevision + 1 };
+        await using var server = new FakeRexServer { WelcomeRevision = RexApiRevision.Latest + 1 };
 
         // When
         Task Connect() => RexApiClient.ConnectAsync(new FakeRexStreamConnector(server), Endpoint, "tests", "1.0.0", CancellationToken.None);

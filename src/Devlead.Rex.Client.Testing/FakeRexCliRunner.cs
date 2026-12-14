@@ -52,6 +52,8 @@ public sealed class FakeRexCliRunner(FakeRexServer server) : IRexCliRunner
             ["block", "ls", "-s", _, "--json"] => JsonSerializer.Serialize(server.ListBlocks(), RexJsonContext.Default.BlockListResponse),
             ["block", "close", var blockId] => Close(blockId),
             ["api", "call", "-s", var target, var method, var json] => Call(args, target, method, json),
+            ["server", "status", "--json"] => JsonSerializer.Serialize(server.Status() with { RexVersion = server.RexVersion }, RexJsonContext.Default.ServerStatusResponse),
+            ["block", "call", "-b", var blockId, var method, var json] => CallBlock(blockId, method, json),
             _ => throw new RexCliException(args, 2, "unknown command"),
         };
 
@@ -135,6 +137,24 @@ public sealed class FakeRexCliRunner(FakeRexServer server) : IRexCliRunner
     {
         server.Invoke(new BlockCloseRequest(server.SessionId, blockId));
         return string.Empty;
+    }
+
+    /// <summary>Calls a terminal's method as rex block call does: the method without its prefix, and only the arguments.</summary>
+    private string CallBlock(string blockId, string method, string json)
+    {
+        using var args = JsonDocument.Parse(json);
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("block_id", blockId);
+            writer.WritePropertyName("args");
+            args.RootElement.WriteTo(writer);
+            writer.WriteEndObject();
+        }
+
+        using var payload = JsonDocument.Parse(buffer.WrittenMemory);
+        return server.Invoke($"com.superlogical.terminal.{method}", payload.RootElement)?.GetRawText() ?? "{}";
     }
 
     private string Call(IReadOnlyList<string> args, string target, string method, string json)
