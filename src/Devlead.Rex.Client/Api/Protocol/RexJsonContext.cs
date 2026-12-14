@@ -70,4 +70,7 @@ namespace Devlead.Rex.Client.Api.Protocol;
 [JsonSerializable(typeof(TerminalFormatRequest.FormatArgs))]
 [JsonSerializable(typeof(TerminalBlobReadRequest.BlobArgs))]
 [JsonSerializable(typeof(ServerStatusResponse))]
+[JsonSerializable(typeof(ServerStatusRequest))]
+[JsonSerializable(typeof(ServerVersionRequest))]
+[JsonSerializable(typeof(ServerVersionResponse))]
 public sealed partial class RexJsonContext : JsonSerializerContext;

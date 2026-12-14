@@ -88,6 +88,12 @@ public interface IRexClient : IAsyncDisposable
     Task CloseWindowAsync(string blockId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// The Rex server's version, API revisions, process, sessions, listeners and Tailscale state, as rex server status
+    /// shows them. Every revision supports it.
+    /// </summary>
+    Task<RexServerStatus> GetServerStatusAsync(CancellationToken cancellationToken);
+
+    /// <summary>
     /// The Rex API revision this client's calls use: the one its connection settled on, or the server's for the CLI.
     /// Compare it with <see cref="Api.RexApiFeature.Revision"/>, or use <see cref="SupportsAsync"/>.
     /// </summary>

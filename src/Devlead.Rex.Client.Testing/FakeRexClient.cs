@@ -109,6 +109,9 @@ public sealed class FakeRexClient(FakeRexServer server, RexApiRevision? revision
         }
     }
 
+    public Task<RexServerStatus> GetServerStatusAsync(CancellationToken cancellationToken)
+        => Task.FromResult(RexServerStatus.From(Call(new ServerStatusRequest()), Call(new ServerVersionRequest()).RexVersion));
+
     /// <summary>The revision the server's <see cref="FakeRexServer.ApiRevision"/> and the setting agree on.</summary>
     public Task<int> GetApiRevisionAsync(CancellationToken cancellationToken)
         => Task.FromResult(Math.Min(server.ApiRevision, revision.Highest));

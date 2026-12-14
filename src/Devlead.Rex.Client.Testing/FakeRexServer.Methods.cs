@@ -54,6 +54,8 @@ public sealed partial class FakeRexServer
                     TunnelInfoRequest.MethodName => TunnelInfo(Read(payload, RexJsonContext.Default.TunnelInfoRequest)),
                     DataConnectRequest.MethodName => DataConnect(Read(payload, RexJsonContext.Default.DataConnectRequest), caller),
                     HostsListRequest.MethodName => ListHosts(),
+                    ServerStatusRequest.MethodName => ServerStatus(),
+                    ServerVersionRequest.MethodName => ServerVersion(),
                     FsUploadBeginRequest.MethodName => BeginUpload(Read(payload, RexJsonContext.Default.FsUploadBeginRequest)),
                     FsDownloadBeginRequest.MethodName => BeginDownload(Read(payload, RexJsonContext.Default.FsDownloadBeginRequest)),
                     NewWindowRequest.MethodName => NewWindow(Read(payload, RexJsonContext.Default.NewWindowRequest)),

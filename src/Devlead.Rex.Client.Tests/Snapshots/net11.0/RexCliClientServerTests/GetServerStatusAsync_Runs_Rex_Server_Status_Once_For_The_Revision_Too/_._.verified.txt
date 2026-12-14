@@ -1,0 +1,30 @@
+﻿{
+  status: {
+    RexVersion: 1.0.1,
+    ApiRevision: 31,
+    Pid: 4242,
+    StartedAt: DateTimeOffset_1,
+    SessionCount: 1,
+    ExitEmpty: false,
+    InstanceId: instance-fake,
+    HostId: host-fake,
+    Tailscale: {
+      State: off
+    },
+    Listeners: [
+      {
+        Endpoint: unix:///fake/rex/server.sock,
+        Transport: unix,
+        Primary: true
+      }
+    ]
+  },
+  revision: 31,
+  Invocations: [
+    [
+      server,
+      status,
+      --json
+    ]
+  ]
+}

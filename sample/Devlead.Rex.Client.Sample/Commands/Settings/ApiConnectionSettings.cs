@@ -1,7 +1,7 @@
 namespace Devlead.Rex.Client.Sample.Commands.Settings;
 
 /// <summary>Settings for the commands that connect to the Rex API themselves, which choose the API revisions.</summary>
-public sealed class ApiConnectionSettings : ApiSettings
+public class ApiConnectionSettings : ApiSettings
 {
     [CommandOption("--revision <revision>")]
     [Description("The API revisions to accept: negotiate (the default), one revision such as 31, or a range such as 31-41.")]

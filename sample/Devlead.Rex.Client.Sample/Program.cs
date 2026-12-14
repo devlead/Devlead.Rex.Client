@@ -30,6 +30,10 @@ public partial class Program
                 .WithDescription("Lists the server's sessions, through a direct Rex API call.")
                 .WithExample("info", "sessions");
 
+            info.AddCommand<ServerCommand>("server")
+                .WithDescription("Shows the server's version, API revision, sessions and Tailscale status, as rex server status does.")
+                .WithExample("info", "server", "--host", "Rex Angus");
+
             info.AddCommand<HostsCommand>("hosts")
                 .WithDescription("Lists the hosts the server knows, through a direct Rex API call.")
                 .WithExample("info", "hosts");

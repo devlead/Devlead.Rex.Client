@@ -143,6 +143,15 @@ What can go wrong, and what to do:
 
 Revision 41 also adds fields the client reads where they help: `RexEvent.Session.BlockClosedReason` says why a block closed (null on 31). Fields it doesn't know are ignored, so a newer server doesn't break it.
 
+### Server status
+
+`IRexClient.GetServerStatusAsync` reports what `rex server status` shows: the Rex version, the API revisions the server speaks, its process and start time, how many sessions it has, where it listens, and built-in Tailscale's state. Every revision supports it. Through the API it asks `server.status` and `server.version`; through the CLI it runs `rex server status --json`, which also settles `GetApiRevisionAsync`.
+
+```csharp
+var status = await rex.GetServerStatusAsync(cancellationToken);
+Console.WriteLine($"Rex {status.RexVersion}, API revision {status.ApiRevision}, {status.SessionCount} sessions");
+```
+
 ### Lower level
 
 `RexApiClient` makes any API call (`CallAsync`) and subscribes to server, session and block events (`Subscribe`). The request and response records are in `Devlead.Rex.Client.Api.Protocol`.
@@ -169,7 +178,7 @@ await rex.SplitAsync(server.HostBlock, RexSplit.Left, 30, "Info", focus: false, 
 // server.Blocks and server.Calls show what the app did.
 ```
 
-`FakeRexServer.ApiRevision` sets the revision the fake speaks, 41 unless set; set 31 to test an app against Rex 1.0.1. `SetTerminalText` and `TerminalText` stand in for what a pane shows.
+`FakeRexServer.ApiRevision` sets the revision the fake speaks, 41 unless set; set 31 to test an app against Rex 1.0.1. `RexVersion` sets the version its status reports. `SetTerminalText` and `TerminalText` stand in for what a pane shows.
 
 ## Sample
 
@@ -182,7 +191,7 @@ dotnet run --project sample/Devlead.Rex.Client.Sample -- layout window
 
 | Branch | Commands |
 |---|---|
-| `info` | `env`, `sessions`, `hosts` |
+| `info` | `env`, `sessions`, `hosts`, `server` |
 | `layout` | `split`, `window`, `show` |
 | `files` | `push`, `pull` |
 | `forward` | `start`, `list`, `close`, `parse` |
@@ -190,7 +199,7 @@ dotnet run --project sample/Devlead.Rex.Client.Sample -- layout window
 | `terminal` | `send`, `capture` |
 | `events` | `watch` |
 
-The commands that call the API directly (`info`, `events`) take `--revision negotiate|31|31-41`.
+The commands that call the API directly (`info`, `events`) take `--revision negotiate|31|31-41`. `info server` also takes `--cli`, to read the status through the `rex` CLI.
 
 ## Building
 

@@ -52,7 +52,7 @@ public sealed class FakeRexCliRunner(FakeRexServer server) : IRexCliRunner
             ["block", "ls", "-s", _, "--json"] => JsonSerializer.Serialize(server.ListBlocks(), RexJsonContext.Default.BlockListResponse),
             ["block", "close", var blockId] => Close(blockId),
             ["api", "call", "-s", var target, var method, var json] => Call(args, target, method, json),
-            ["server", "status", "--json"] => JsonSerializer.Serialize(new ServerStatusResponse(server.ApiRevision), RexJsonContext.Default.ServerStatusResponse),
+            ["server", "status", "--json"] => JsonSerializer.Serialize(server.Status() with { RexVersion = server.RexVersion }, RexJsonContext.Default.ServerStatusResponse),
             ["block", "call", "-b", var blockId, var method, var json] => CallBlock(blockId, method, json),
             _ => throw new RexCliException(args, 2, "unknown command"),
         };

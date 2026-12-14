@@ -1,0 +1,50 @@
+﻿{
+  api: {
+    ApiRevision: 41,
+    Pid: 101,
+    InstanceId: instance-1,
+    HostId: host-1,
+    StartedAt: DateTimeOffset_1,
+    ExitEmpty: false,
+    SessionCount: 2,
+    Tailscale: {
+      State: running,
+      DnsName: rex-box.example.ts.net,
+      TailnetName: example,
+      Https: {
+        State: available,
+        Url: https://rex-box.example.ts.net
+      }
+    },
+    Listeners: [
+      {
+        Endpoint: npipe:////./pipe/rex,
+        Transport: named_pipe,
+        Admission: peer_credentials,
+        Primary: true
+      }
+    ]
+  },
+  cli: {
+    ApiRevision: 31,
+    Pid: 202,
+    InstanceId: instance-2,
+    HostId: host-2,
+    StartedAt: DateTimeOffset_2,
+    ExitEmpty: false,
+    SessionCount: 1,
+    Tailscale: {
+      State: off
+    },
+    Listeners: [
+      {
+        Endpoint: unix:///run/user/1000/rex/server.sock,
+        Transport: unix,
+        Primary: true
+      }
+    ],
+    RexVersion: 1.0.1,
+    Endpoint: unix:///run/user/1000/rex/server.sock,
+    LogPath: /home/user/.local/state/rex/server.log
+  }
+}

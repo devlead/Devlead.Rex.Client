@@ -13,8 +13,7 @@ public sealed partial class RexCliClient
     /// from rex server status once.
     /// </remarks>
     public async Task<int> GetApiRevisionAsync(CancellationToken cancellationToken)
-        => apiRevision ??= (await RunJsonAsync(["server", "status", "--json"], RexJsonContext.Default.ServerStatusResponse, cancellationToken))
-            .ApiRevision ?? RexApiRevision.Oldest;
+        => apiRevision ?? (await GetStatusAsync(cancellationToken)).ApiRevision ?? RexApiRevision.Oldest;
 
     public async Task SendInputAsync(string blockId, IReadOnlyList<RexInput> parts, CancellationToken cancellationToken)
     {
