@@ -6,8 +6,8 @@ namespace Devlead.Rex.Client.Api;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A Rex server answers with the revision the client asked for, or its own if that's lower. A server on revision 41
-/// talks to a client that asks for 31 at 31, and the other way round.
+/// A Rex server answers with the revision the client asked for, or its own if that's lower. A server on revision 57
+/// talks to a client that asks for 41 at 41, and the other way round.
 /// </para>
 /// <para>
 /// This library speaks revisions <see cref="Oldest"/> to <see cref="Latest"/>. Features that need a newer revision than
@@ -20,8 +20,8 @@ public closed record RexApiRevision
     /// <summary>The oldest revision this library speaks: Rex 1.0.1.</summary>
     public const int Oldest = 31;
 
-    /// <summary>The newest revision this library speaks: Rex 1.0.2-preview.3.</summary>
-    public const int Latest = 41;
+    /// <summary>The newest revision this library speaks: Rex 1.1.0-preview.1.</summary>
+    public const int Latest = 57;
 
     /// <summary>What clients use unless told otherwise: <see cref="Negotiate"/>.</summary>
     public static RexApiRevision Default { get; } = new Negotiate();

@@ -54,6 +54,9 @@ public sealed class FakeRexCliRunner(FakeRexServer server) : IRexCliRunner
             ["api", "call", "-s", var target, var method, var json] => Call(args, target, method, json),
             ["server", "status", "--json"] => JsonSerializer.Serialize(server.Status() with { RexVersion = server.RexVersion }, RexJsonContext.Default.ServerStatusResponse),
             ["block", "call", "-b", var blockId, var method, var json] => CallBlock(blockId, method, json),
+            ["block", "types", "--json"] => server.Invoke(BlockCreatorListRequest.MethodName, Empty())!.Value.GetRawText(),
+            ["block", "new", ..] => NewBlock(args),
+            ["api", "call", var method, var json] => Call(method, json),
             _ => throw new RexCliException(args, 2, "unknown command"),
         };
 
@@ -128,7 +131,12 @@ public sealed class FakeRexCliRunner(FakeRexServer server) : IRexCliRunner
             newIsBefore ? NewSplitRequest.Before : NewSplitRequest.After,
             newIsBefore ? share : 1 - share,
             Flag("--focus") == "true",
-            new(new(NewSplitRequest.TerminalFlavor, Option("--label"), new([.. args.Skip(dashes + 1)], Flag("--shell"), Option("-c"))))));
+            new(new(
+                NewSplitRequest.TerminalFlavor,
+                Option("--label"),
+                JsonSerializer.SerializeToElement(
+                    new TerminalOptions([.. args.Skip(dashes + 1)], Flag("--shell"), Option("-c")),
+                    RexJsonContext.Default.TerminalOptions)))));
 
         return JsonSerializer.Serialize(result, RexJsonContext.Default.NewSplitResponse);
     }
@@ -148,13 +156,68 @@ public sealed class FakeRexCliRunner(FakeRexServer server) : IRexCliRunner
         {
             writer.WriteStartObject();
             writer.WriteString("block_id", blockId);
+            writer.WriteString("method", method);
             writer.WritePropertyName("args");
             args.RootElement.WriteTo(writer);
             writer.WriteEndObject();
         }
 
         using var payload = JsonDocument.Parse(buffer.WrittenMemory);
-        return server.Invoke($"com.superlogical.terminal.{method}", payload.RootElement)?.GetRawText() ?? "{}";
+        // From revision 57 rex block call goes through block.method, which reaches any block with the method.
+        return server.Invoke(
+            server.ApiRevision >= RexApiFeature.PluginTerminals.Revision ? BlockMethodRequest<RexEmptyResponse>.MethodName : $"com.superlogical.terminal.{method}",
+            payload.RootElement)?.GetRawText() ?? "{}";
+    }
+
+    /// <summary>
+    /// rex block new [--host HOST] FLAVOR [OPTIONS]: session.new_block, then session.move_block beside -b, as rex does.
+    /// It prints the new block's ID.
+    /// </summary>
+    private string NewBlock(IReadOnlyList<string> arguments)
+    {
+        List<string> args = [.. arguments.Skip(2)];
+        string? Option(string name) => args.IndexOf(name) is >= 0 and var at ? args[at + 1] : null;
+        string? Flag(string name) => args.FirstOrDefault(arg => arg.StartsWith(name + "=", StringComparison.Ordinal))?[(name.Length + 1)..];
+        var positional = new List<string>();
+        for (var at = 0; at < args.Count; at++)
+        {
+            if (args[at] is "-b" or "--ratio" or "--label" or "--host" or "-H")
+            {
+                at++;
+            }
+            else if (!args[at].StartsWith('-'))
+            {
+                positional.Add(args[at]);
+            }
+        }
+
+        var hosts = server.Invoke(new HostsListRequest());
+        var host = Option("--host") is { } named ? RexLayoutWire.HostId(named, hosts) : null;
+        using var options = positional is [_, var json, ..] ? JsonDocument.Parse(json) : null;
+        var created = server.Invoke(new SessionNewBlockRequest(
+            server.SessionId, positional[0], Option("--label"), options?.RootElement.Clone(), host));
+
+        var split = Enum.Parse<RexSplit>(Flag("--split") ?? "right", ignoreCase: true);
+        var share = int.Parse(Option("--ratio") ?? "50", CultureInfo.InvariantCulture) / 100.0;
+        server.Invoke(RexLayoutWire.MoveBeside(server.SessionId, created.BlockId!, Option("-b")!, split, share));
+        if (Flag("--focus") is null or "true")
+        {
+            server.Invoke(new FocusBlockRequest(server.SessionId, created.BlockId!));
+        }
+
+        return created.BlockId + Environment.NewLine;
+    }
+
+    private string Call(string method, string json)
+    {
+        using var payload = JsonDocument.Parse(json);
+        return server.Invoke(method, payload.RootElement)?.GetRawText() ?? "{}";
+    }
+
+    private static JsonElement Empty()
+    {
+        using var document = JsonDocument.Parse("{}");
+        return document.RootElement.Clone();
     }
 
     private string Call(IReadOnlyList<string> args, string target, string method, string json)

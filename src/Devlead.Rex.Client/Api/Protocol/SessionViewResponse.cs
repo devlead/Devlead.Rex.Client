@@ -39,5 +39,12 @@ public sealed record SessionViewResponse(IReadOnlyList<SessionViewResponse.Windo
     /// <param name="After">The right or bottom part.</param>
     public sealed record ViewSplit(string SplitId, RexDirection Direction, double Ratio, ViewNode Before, ViewNode After);
 
-    public sealed record ViewBlock(string BlockId, string? Label);
+    /// <param name="BlockId">The block.</param>
+    /// <param name="Label">Its label.</param>
+    /// <param name="Flavor">Its flavor, such as com.superlogical.terminal.shell.</param>
+    /// <param name="Host">
+    /// The host it runs on, as the ID of a record from hosts.list; null when it runs on this server, and on servers before
+    /// revision 57.
+    /// </param>
+    public sealed record ViewBlock(string BlockId, string? Label, string? Flavor = null, string? Host = null);
 }

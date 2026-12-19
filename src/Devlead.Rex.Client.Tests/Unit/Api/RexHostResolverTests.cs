@@ -50,6 +50,25 @@ public class RexHostResolverTests
     }
 
     [Test]
+    public async Task ResolveAsync_Names_The_Network_Plugin_A_Host_Needs()
+    {
+        // Given
+        var (resolver, server) = ServiceProviderFixture.GetRequiredService<RexHostResolver, FakeRexServer>();
+        server.AddHost("Studio", "foo://studio");
+
+        // When
+        Task ResolveLabel() => resolver.ResolveAsync("Studio", CancellationToken.None);
+        Task ResolveAddress() => resolver.ResolveAsync("foo://studio", CancellationToken.None);
+
+        // Then
+        await Verify(new
+        {
+            Label = (await Assert.ThrowsAsync<RexProtocolException>(ResolveLabel))!.Message,
+            Address = (await Assert.ThrowsAsync<RexProtocolException>(ResolveAddress))!.Message,
+        });
+    }
+
+    [Test]
     public async Task ResolveAsync_Fails_Without_A_Local_Server()
     {
         // Given

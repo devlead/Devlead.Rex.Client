@@ -38,6 +38,31 @@ public sealed class ServerCommand(IAnsiConsole console, RexApiConnection connect
             Row("Listens on", $"{listener.Endpoint} ({listener.Transport}{(listener.Primary ? ", primary" : string.Empty)})");
         }
 
+        if (status.Pairing is { } pairing)
+        {
+            Row("Pairing", pairing.Error is { } error ? $"{pairing.State} · {error}" : pairing.State);
+        }
+
+        foreach (var plugin in status.Plugins)
+        {
+            var state = plugin.Running ? $"running, pid {plugin.Pid}" : $"{plugin.State}: {plugin.Reason}";
+            var lastError = plugin.LastError is { } error ? $" · last error: {error}" : string.Empty;
+            Row("Plugin", $"{plugin.Name} {plugin.Version} · {state}{lastError}");
+        }
+
+        foreach (var network in status.NetworkPlugins)
+        {
+            var detail = network.AuthUrl ?? network.Error ?? network.Address;
+            Row("Network plugin", $"rex-net-{network.Network} ({string.Join(", ", network.Addresses)}) · {network.State}{(detail is null ? string.Empty : $" · {detail}")}");
+        }
+
+        if (status.DevicePolicy is { Managed: true } policy)
+        {
+            var off = policy.Features.Where(feature => !feature.Value.Allowed).Select(feature => feature.Key).ToList();
+            var by = policy.ManagedBy is { } organization ? $" by {organization}" : string.Empty;
+            Row("Device policy", $"managed{by}{(off.Count > 0 ? $" · turns off {string.Join(", ", off)}" : string.Empty)}");
+        }
+
         console.Write(grid);
         console.MarkupLineInterpolated($"[grey]Through {rex.Transport}, API revision {await rex.GetApiRevisionAsync(cancellationToken)}.[/]");
         return 0;

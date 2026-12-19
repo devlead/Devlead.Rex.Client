@@ -37,6 +37,10 @@ public partial class Program
             info.AddCommand<HostsCommand>("hosts")
                 .WithDescription("Lists the hosts the server knows, through a direct Rex API call.")
                 .WithExample("info", "hosts");
+
+            info.AddCommand<TypesCommand>("types")
+                .WithDescription("Lists the kinds of block the server can make, block plugins' included, as rex block types does. Needs API revision 57.")
+                .WithExample("info", "types");
         });
 
         appServiceConfig.AddBranch("layout", layout =>
@@ -44,8 +48,10 @@ public partial class Program
             layout.SetDescription("Panes, tabs and layouts.");
 
             layout.AddCommand<SplitCommand>("split")
-                .WithDescription("Opens a pane beside this one, running a command.")
-                .WithExample("layout", "split", "--side", "below", "--ratio", "30", "git", "status");
+                .WithDescription("Opens a pane beside this one, running a command, or a block of another flavor, on this host or another.")
+                .WithExample("layout", "split", "--side", "below", "--ratio", "30", "git", "status")
+                .WithExample("layout", "split", "--side", "left", "--ratio", "25", "--flavor", "com.superlogical.fs.browser")
+                .WithExample("layout", "split", "--host", "Rex Angus", "htop");
 
             layout.AddCommand<WindowCommand>("window")
                 .WithDescription("Opens a tab with a three-pane layout, then reads it back, relabels, zooms and swaps panes.")

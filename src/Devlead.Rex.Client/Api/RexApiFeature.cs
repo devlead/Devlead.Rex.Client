@@ -17,8 +17,24 @@ public sealed record RexApiFeature(string Name, int Revision)
     /// <summary>Capturing only part of a terminal, with <see cref="RexCapture.Area"/>.</summary>
     public static RexApiFeature TerminalCaptureArea { get; } = new("Capturing part of a terminal", 41);
 
+    /// <summary>
+    /// Sending input to and capturing the terminal of any block that has one, such as a plugin's, through block.method.
+    /// Older revisions reach only the terminals of shell blocks.
+    /// </summary>
+    public static RexApiFeature PluginTerminals { get; } = new("Reaching the terminal of a plugin block", 57);
+
+    /// <summary>Running a block on another of the server's hosts, with <see cref="IRexClient.NewBlockAsync"/>.</summary>
+    public static RexApiFeature RemoteBlocks { get; } = new("Running a block on another host", 57);
+
+    /// <summary>Listing the server's block types, with <see cref="IRexClient.GetBlockTypesAsync"/>.</summary>
+    public static RexApiFeature BlockTypes { get; } = new("Listing block types", 57);
+
+    /// <summary>Restarting a block plugin, with <see cref="IRexClient.RestartPluginAsync"/>.</summary>
+    public static RexApiFeature PluginRestart { get; } = new("Restarting a block plugin", 57);
+
     /// <summary>Every feature, oldest first.</summary>
-    public static IReadOnlyList<RexApiFeature> All { get; } = [TerminalInput, TerminalCaptureArea];
+    public static IReadOnlyList<RexApiFeature> All { get; } =
+        [TerminalInput, TerminalCaptureArea, PluginTerminals, RemoteBlocks, BlockTypes, PluginRestart];
 
     public override string ToString() => $"{Name} (API revision {Revision})";
 }

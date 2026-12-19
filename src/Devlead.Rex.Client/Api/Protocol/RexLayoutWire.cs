@@ -33,13 +33,67 @@ internal static class RexLayoutWire
             NewIdempotencyKey());
     }
 
+    /// <summary>session.new_block for one block of a layout, which <see cref="MoveBeside"/> then places.</summary>
+    /// <param name="sessionId">The session.</param>
+    /// <param name="block">A terminal or a block; not a split.</param>
+    /// <param name="hostId">The host to run it on, as host:&lt;uuid&gt;, or null for the session's server.</param>
+    /// <exception cref="ArgumentException"><paramref name="block"/> is a split.</exception>
+    public static SessionNewBlockRequest NewBlock(string sessionId, RexLayout block, string? hostId)
+        => block switch
+        {
+            RexLayout.Terminal terminal => new(sessionId, LayoutNode.TerminalFlavor, terminal.Label, ToOptionsElement(terminal), hostId),
+            RexLayout.Block other => new(sessionId, other.Flavor, other.Label, other.Options, hostId),
+            _ => throw new ArgumentException("A new block is a terminal or a block, not a split.", nameof(block)),
+        };
+
+    /// <summary>session.move_block, placing <paramref name="blockId"/> beside the anchor as <see cref="NewSplit"/> would.</summary>
+    public static MoveBlockRequest MoveBeside(string? sessionId, string blockId, string anchorBlock, RexSplit split, double ratio)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(ratio);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(ratio, 1);
+
+        var newIsBefore = split is RexSplit.Left or RexSplit.Above;
+        return new MoveBlockRequest(
+            sessionId,
+            blockId,
+            anchorBlock,
+            split is RexSplit.Left or RexSplit.Right ? RexDirection.Horizontal : RexDirection.Vertical,
+            newIsBefore ? NewSplitRequest.Before : NewSplitRequest.After,
+            newIsBefore ? ratio : Math.Round(1 - ratio, 10));
+    }
+
+    /// <summary>
+    /// The ID of the host a block runs on: <paramref name="host"/> itself when it's an ID, or the ID of the host in
+    /// <paramref name="hosts"/> with that label, ignoring case, as rex split --host does.
+    /// </summary>
+    /// <exception cref="ArgumentException">No host has that label.</exception>
+    public static string HostId(string host, HostsListResponse hosts)
+    {
+        if (host.StartsWith(HostIdPrefix, StringComparison.Ordinal))
+        {
+            return host;
+        }
+
+        var listed = hosts.Hosts ?? [];
+        return listed.FirstOrDefault(candidate => string.Equals(candidate.Label, host, StringComparison.OrdinalIgnoreCase))?.Id
+            ?? throw new ArgumentException(
+                listed.Count == 0
+                    ? $"The Rex server has no host named \"{host}\"; it has no hosts."
+                    : $"The Rex server has no host named \"{host}\". Its hosts are {string.Join(", ", listed.Select(candidate => candidate.Label))}.",
+                nameof(host));
+    }
+
+    /// <summary>What a host's ID starts with.</summary>
+    public const string HostIdPrefix = "host:";
+
     public static NewWindowRequest NewWindow(string? sessionId, string label, RexLayout layout, bool focus)
         => new(sessionId, label, focus, ToNode(layout), NewIdempotencyKey());
 
     public static LayoutNode ToNode(RexLayout layout)
         => layout switch
         {
-            RexLayout.Terminal terminal => new LayoutNode(Block: new(LayoutNode.TerminalFlavor, terminal.Label, ToOptions(terminal))),
+            RexLayout.Terminal terminal => new LayoutNode(Block: new(LayoutNode.TerminalFlavor, terminal.Label, ToOptionsElement(terminal))),
+            RexLayout.Block block => new LayoutNode(Block: new(block.Flavor, block.Label, block.Options)),
             RexLayout.Split split => new LayoutNode(Split: new(split.Direction, split.Ratio, ToNode(split.Before), ToNode(split.After))),
             _ => throw new ArgumentOutOfRangeException(nameof(layout), layout, "Unknown layout."),
         };
@@ -51,6 +105,10 @@ internal static class RexLayoutWire
         => view.Windows.FirstOrDefault(window => window.Layers.Any(layer => layer.Blocks.Any(block => block.BlockId == blockId))) is { } found
             ? ToLayout(found, view.ActiveWindowId)
             : null;
+
+    /// <summary>A terminal's options, as session.new_block and a layout's block take them.</summary>
+    public static JsonElement ToOptionsElement(RexLayout.Terminal terminal)
+        => JsonSerializer.SerializeToElement(ToOptions(terminal), RexJsonContext.Default.TerminalOptions);
 
     private static TerminalOptions ToOptions(RexLayout.Terminal terminal)
     {
@@ -72,7 +130,7 @@ internal static class RexLayoutWire
 
     private static RexWindowLayout ToLayout(SessionViewResponse.Window window, string? activeWindowId)
     {
-        List<RexBlock> blocks = [.. window.Layers.SelectMany(layer => layer.Blocks).Select(block => new RexBlock(block.BlockId, block.Label ?? string.Empty))];
+        List<RexBlock> blocks = [.. window.Layers.SelectMany(layer => layer.Blocks).Select(block => new RexBlock(block.BlockId, block.Label ?? string.Empty, block.Flavor, block.Host))];
         var labels = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var block in blocks)
         {

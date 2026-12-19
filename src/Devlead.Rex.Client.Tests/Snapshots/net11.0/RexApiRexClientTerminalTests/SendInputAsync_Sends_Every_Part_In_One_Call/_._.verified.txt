@@ -12,8 +12,8 @@ echo hello
       Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
     },
     {
-      Method: com.superlogical.terminal.input,
-      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000001","args":{"parts":[{"text":"echo "},{"paste":"hello"},{"key":"enter"},{"key":"ctrl\u002Bc"}]}}
+      Method: block.method,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000001","method":"input","args":{"parts":[{"text":"echo "},{"paste":"hello"},{"key":"enter"},{"key":"ctrl\u002Bc"}]}}
     }
   ]
 }

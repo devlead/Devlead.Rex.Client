@@ -1,0 +1,12 @@
+﻿{
+  target: {
+    Type: RexUnsupportedException,
+    Feature: {
+      Name: Running a block on another host,
+      Revision: 57
+    },
+    ConnectionRevision: 41,
+    Message: Running a block on another host needs Rex API revision 57 or newer, but this connection uses revision 41. The Rex server speaks revision 41; update it to one that speaks 57 or newer.
+  },
+  calls: []
+}

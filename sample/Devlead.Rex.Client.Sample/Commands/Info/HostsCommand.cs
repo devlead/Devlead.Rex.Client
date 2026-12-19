@@ -10,10 +10,10 @@ public sealed class HostsCommand(IAnsiConsole console, RexApiConnection connecti
         await using var api = await connection.ConnectAsync(settings.Host, settings.Revision, cancellationToken);
         var response = await api.CallAsync(new HostsListRequest(), cancellationToken);
 
-        var table = new Table().AddColumns("Host", "Endpoints");
+        var table = new Table().AddColumns("Host", "Endpoints", "ID");
         foreach (var host in response.Hosts ?? [])
         {
-            table.AddRow(Markup.Escape(host.Label), Markup.Escape(string.Join(", ", host.Endpoints ?? [])));
+            table.AddRow(Markup.Escape(host.Label), Markup.Escape(string.Join(", ", host.Endpoints ?? [])), Markup.Escape(host.Id ?? string.Empty));
         }
 
         console.Write(table);

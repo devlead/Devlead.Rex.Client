@@ -63,5 +63,59 @@
         Payload: {}
       }
     ]
+  },
+  57: {
+    status: {
+      RexVersion: 1.1.0-preview.1,
+      ApiRevision: 57,
+      ApiMinRevision: 31,
+      Pid: 4242,
+      StartedAt: DateTimeOffset_1,
+      SessionCount: 1,
+      ExitEmpty: false,
+      InstanceId: instance-fake,
+      HostId: host-fake,
+      Tailscale: {
+        State: off
+      },
+      Listeners: [
+        {
+          Endpoint: unix:///fake/rex/server.sock,
+          Transport: unix,
+          Primary: true
+        }
+      ],
+      Plugins: [
+        {
+          Name: notes,
+          Running: true,
+          Pid: 5000,
+          Version: 1.0.0
+        }
+      ],
+      NetworkPlugins: [
+        {
+          Network: foo,
+          State: needs_login,
+          Addresses: [
+            foo://studio
+          ],
+          AuthUrl: https://foo.example/login
+        }
+      ],
+      Pairing: {
+        State: off
+      }
+    },
+    Calls: [
+      {
+        Method: server.status,
+        Payload: {}
+      },
+      {
+        Method: server.version,
+        Payload: {}
+      }
+    ]
   }
 }

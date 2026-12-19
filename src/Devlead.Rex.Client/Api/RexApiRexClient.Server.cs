@@ -11,4 +11,17 @@ public sealed partial class RexApiRexClient
         var version = api.CallAsync(new ServerVersionRequest(), cancellationToken);
         return RexServerStatus.From(await status, (await version).RexVersion);
     }
+
+    public async Task<IReadOnlyList<RexBlockType>> GetBlockTypesAsync(CancellationToken cancellationToken)
+    {
+        RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.BlockTypes, api.ServerApiRevision, api.Revision);
+        return RexBlockType.From(await api.CallAsync(new BlockCreatorListRequest(), cancellationToken));
+    }
+
+    public async Task RestartPluginAsync(string name, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.PluginRestart, api.ServerApiRevision, api.Revision);
+        await api.CallAsync(new PluginRestartRequest(name), cancellationToken);
+    }
 }

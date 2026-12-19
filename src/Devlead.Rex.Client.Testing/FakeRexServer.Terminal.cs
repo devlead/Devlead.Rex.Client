@@ -34,11 +34,11 @@ public sealed partial class FakeRexServer
         }
     }
 
-    private JsonElement? TerminalInput(TerminalInputRequest request)
+    private JsonElement? TerminalInput(TerminalInputRequest request, bool fullName = true)
     {
         RequireRevision(TerminalInputRequest.MethodName, RexApiFeature.TerminalInput.Revision);
         CheckSession(request.SessionId);
-        Find(request.BlockId);
+        CheckTerminal(request.BlockId, TerminalInputRequest.MethodName, fullName);
 
         var text = Terminal(request.BlockId);
         var before = Encoding.UTF8.GetByteCount(text.ToString());
@@ -57,10 +57,10 @@ public sealed partial class FakeRexServer
         return Write(new TerminalInputResponse(Encoding.UTF8.GetByteCount(text.ToString()) - before), RexJsonContext.Default.TerminalInputResponse);
     }
 
-    private JsonElement? TerminalFormat(TerminalFormatRequest request)
+    private JsonElement? TerminalFormat(TerminalFormatRequest request, bool fullName = true)
     {
         CheckSession(request.SessionId);
-        Find(request.BlockId);
+        CheckTerminal(request.BlockId, TerminalFormatRequest.MethodName, fullName);
 
         // A server before revision 41 ignores area, as it ignores any field it doesn't know.
         var text = Terminal(request.BlockId).ToString();
@@ -80,10 +80,10 @@ public sealed partial class FakeRexServer
             RexJsonContext.Default.TerminalFormatResponse);
     }
 
-    private JsonElement? TerminalBlobRead(TerminalBlobReadRequest request)
+    private JsonElement? TerminalBlobRead(TerminalBlobReadRequest request, bool fullName = true)
     {
         CheckSession(request.SessionId);
-        Find(request.BlockId);
+        CheckTerminal(request.BlockId, TerminalBlobReadRequest.MethodName, fullName);
 
         if (!blobs.TryGetValue(request.Args.Id, out var text))
         {

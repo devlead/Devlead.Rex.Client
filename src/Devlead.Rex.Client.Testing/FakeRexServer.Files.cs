@@ -42,12 +42,18 @@ public sealed partial class FakeRexServer
         }
     }
 
-    /// <summary>Adds a host that hosts.list reports, as rex hosts lists it.</summary>
-    public void AddHost(string label, params IReadOnlyList<string> endpoints)
+    /// <summary>
+    /// Adds a host that hosts.list reports, as rex hosts lists it. Its ID is numbered in the order hosts are added, such
+    /// as host:00000000-0000-0000-0000-000000000001.
+    /// </summary>
+    /// <returns>The host's ID, which session.new_block takes to run a block there.</returns>
+    public string AddHost(string label, params IReadOnlyList<string> endpoints)
     {
         lock (gate)
         {
-            hosts.Add(new(label, endpoints));
+            var id = NewId("host", hosts.Count + 1);
+            hosts.Add(new(label, endpoints, id));
+            return id;
         }
     }
 
@@ -96,7 +102,7 @@ public sealed partial class FakeRexServer
 
         if (request.Flavor != FsBlockOptions.Flavor)
         {
-            throw FakeRexException.BadRequest($"the fake can't create a {request.Flavor} block");
+            return NewDetachedBlock(request);
         }
 
         var options = request.Options?.Deserialize(RexJsonContext.Default.FsBlockOptions);

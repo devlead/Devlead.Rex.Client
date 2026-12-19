@@ -1,0 +1,13 @@
+﻿{
+  result: {},
+  Invocations: [
+    [
+      -S,
+      foo://studio,
+      cp,
+      {temp}/notes.txt,
+      :~
+    ]
+  ],
+  Copied: hello
+}

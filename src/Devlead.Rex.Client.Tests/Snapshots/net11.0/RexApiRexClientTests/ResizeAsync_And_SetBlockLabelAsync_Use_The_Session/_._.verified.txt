@@ -22,13 +22,15 @@
       BlockId: block:00000000-0000-0000-0000-000000000001,
       WindowId: window:00000000-0000-0000-0000-000000000001,
       Label: ,
-      Owned: false
+      Owned: false,
+      Flavor: com.superlogical.terminal.shell
     },
     {
       BlockId: block:00000000-0000-0000-0000-000000000002,
       WindowId: window:00000000-0000-0000-0000-000000000001,
       Label: Menu - Tour,
-      Owned: false
+      Owned: false,
+      Flavor: com.superlogical.terminal.shell
     }
   ]
 }

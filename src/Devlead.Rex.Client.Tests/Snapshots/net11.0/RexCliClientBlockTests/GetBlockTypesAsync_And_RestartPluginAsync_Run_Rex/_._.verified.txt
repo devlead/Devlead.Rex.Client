@@ -1,0 +1,73 @@
+﻿{
+  types: [
+    {
+      Flavor: com.superlogical.terminal.shell,
+      Title: Shell,
+      Description: A Shell.,
+      Creator: com.superlogical.terminal,
+      Available: true,
+      HasTerminal: true
+    },
+    {
+      Flavor: com.superlogical.fs.browser,
+      Title: File browser,
+      Description: A File browser.,
+      Creator: com.superlogical.fs,
+      Available: true,
+      HasTerminal: true
+    },
+    {
+      Flavor: com.superlogical.fs.fs,
+      Title: Filesystem,
+      Description: A Filesystem.,
+      Creator: com.superlogical.fs,
+      Available: true,
+      HasTerminal: false
+    },
+    {
+      Flavor: com.superlogical.tunnel.dial,
+      Title: Dial tunnel,
+      Description: A Dial tunnel.,
+      Creator: com.superlogical.tunnel,
+      Available: true,
+      HasTerminal: false
+    },
+    {
+      Flavor: com.superlogical.tunnel.listen,
+      Title: Listen tunnel,
+      Description: A Listen tunnel.,
+      Creator: com.superlogical.tunnel,
+      Available: true,
+      HasTerminal: false
+    },
+    {
+      Flavor: com.example.notes.page,
+      Title: Notes,
+      Description: A Notes.,
+      Creator: notes,
+      Available: true,
+      HasTerminal: false
+    }
+  ],
+  Invocations: [
+    [
+      server,
+      status,
+      --json
+    ],
+    [
+      block,
+      types,
+      --json
+    ],
+    [
+      api,
+      call,
+      server.plugin_restart,
+      {"name":"notes"}
+    ]
+  ],
+  RestartedPlugins: [
+    notes
+  ]
+}
