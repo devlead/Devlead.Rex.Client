@@ -31,11 +31,12 @@ public sealed class SplitCommand(IAnsiConsole console, RexEnvironment environmen
         else
         {
             using var options = settings.Options is { } json ? JsonDocument.Parse(json) : null;
+
+            // A terminal on another host starts in that host's default directory, as this one's may not exist there.
+            var workingDirectory = settings.Host is null ? Environment.CurrentDirectory : null;
             RexLayout layout = settings.Flavor is { } flavor
                 ? new RexLayout.Block(flavor, settings.Label, options?.RootElement.Clone())
-
-                // A terminal on another host starts in that host's default directory, as this one's may not exist there.
-                : new RexLayout.Terminal(settings.Label, settings.Command, settings.Host is null ? Environment.CurrentDirectory : null);
+                : new RexLayout.Terminal(settings.Label, settings.Command, workingDirectory);
             opened = await rex.NewBlockAsync(block, settings.Side, settings.Ratio / 100.0, layout, settings.Host, settings.Focus, cancellationToken);
         }
 
