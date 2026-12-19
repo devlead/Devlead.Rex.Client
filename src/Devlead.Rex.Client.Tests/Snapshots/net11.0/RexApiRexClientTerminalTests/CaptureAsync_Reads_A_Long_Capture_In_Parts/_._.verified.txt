@@ -1,8 +1,8 @@
 ﻿[
   target.resolve,
   session.attach,
-  com.superlogical.terminal.format,
-  com.superlogical.terminal.blob_read,
-  com.superlogical.terminal.blob_read,
-  com.superlogical.terminal.blob_read
+  block.method,
+  block.method,
+  block.method,
+  block.method
 ]

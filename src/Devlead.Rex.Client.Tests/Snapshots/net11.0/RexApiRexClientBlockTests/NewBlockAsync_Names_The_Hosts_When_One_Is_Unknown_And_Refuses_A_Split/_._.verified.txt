@@ -1,0 +1,13 @@
+﻿{
+  UnknownHost: The Rex server has no host named "Nowhere". Its hosts are Studio. (Parameter 'host'),
+  Split: A new block is a terminal or a block, not a split. (Parameter 'block'),
+  Blocks: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000001,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: ,
+      Owned: false,
+      Flavor: com.superlogical.terminal.shell
+    }
+  ]
+}

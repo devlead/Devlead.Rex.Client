@@ -1,18 +1,18 @@
 ﻿[
   {
-    Method: com.superlogical.terminal.format,
-    Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000001","args":{"format":"text","unwrap":true,"area":{"from":{"tag":"active","x":0,"y":0}},"max_bytes":262144}}
+    Method: block.method,
+    Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000001","method":"format","args":{"format":"text","unwrap":true,"area":{"from":{"tag":"active","x":0,"y":0}},"max_bytes":262144}}
   },
   {
-    Method: com.superlogical.terminal.format,
-    Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000001","args":{"format":"text","unwrap":true,"area":{"to":"cursor"},"max_bytes":262144}}
+    Method: block.method,
+    Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000001","method":"format","args":{"format":"text","unwrap":true,"area":{"to":"cursor"},"max_bytes":262144}}
   },
   {
-    Method: com.superlogical.terminal.format,
-    Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000001","args":{"format":"text","unwrap":true,"area":{"from":{"tag":"screen","x":0,"y":10},"to":"cursor"},"max_bytes":262144}}
+    Method: block.method,
+    Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000001","method":"format","args":{"format":"text","unwrap":true,"area":{"from":{"tag":"screen","x":0,"y":10},"to":"cursor"},"max_bytes":262144}}
   },
   {
-    Method: com.superlogical.terminal.format,
-    Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000001","args":{"format":"text","unwrap":true,"area":{"to":{"tag":"history","x":79,"y":4}},"max_bytes":262144}}
+    Method: block.method,
+    Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000001","method":"format","args":{"format":"text","unwrap":true,"area":{"to":{"tag":"history","x":79,"y":4}},"max_bytes":262144}}
   }
 ]

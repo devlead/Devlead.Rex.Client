@@ -23,7 +23,10 @@
         Admission: peer_credentials,
         Primary: true
       }
-    ]
+    ],
+    Pairing: {
+      State: off
+    }
   },
   cli: {
     ApiRevision: 31,
@@ -46,5 +49,75 @@
     RexVersion: 1.0.1,
     Endpoint: unix:///run/user/1000/rex/server.sock,
     LogPath: /home/user/.local/state/rex/server.log
+  },
+  plugins: {
+    RexVersion: 1.1.0-preview.1,
+    ApiRevision: 57,
+    Pid: 303,
+    StartedAt: DateTimeOffset_3,
+    SessionCount: 1,
+    ExitEmpty: false,
+    InstanceId: instance-3,
+    HostId: host-3,
+    Listeners: [
+      {
+        Endpoint: npipe:////./pipe/rex,
+        Transport: named_pipe,
+        Primary: true
+      }
+    ],
+    Plugins: [
+      {
+        Name: notes,
+        Running: true,
+        Pid: 4711,
+        Version: 0.2.0,
+        Restarts: 2,
+        LastError: the plugin crashed (exit status 1): bad settings
+      },
+      {
+        Name: broken,
+        Running: false,
+        State: unavailable,
+        Reason: plugin_crashed
+      }
+    ],
+    NetworkPlugins: [
+      {
+        Network: foo,
+        State: needs_login,
+        Addresses: [
+          foo://studio
+        ],
+        AuthUrl: https://foo.example/login
+      }
+    ],
+    Pairing: {
+      State: off
+    },
+    DevicePolicy: {
+      Managed: true,
+      ManagedBy: Example Corp,
+      Features: {
+        anonymous: {
+          Allowed: false,
+          Cause: key,
+          Key: allow_anonymous,
+          Reason: Example Corp turned it off.
+        },
+        network_plugins: {
+          Allowed: true
+        },
+        pairing: {
+          Allowed: true
+        },
+        remote_access: {
+          Allowed: true
+        },
+        tailscale: {
+          Allowed: true
+        }
+      }
+    }
   }
 }

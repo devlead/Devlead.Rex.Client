@@ -2,11 +2,13 @@
   blocks: [
     {
       BlockId: block:00000000-0000-0000-0000-000000000001,
-      Label: 
+      Label: ,
+      Flavor: com.superlogical.terminal.shell
     },
     {
       BlockId: block:00000000-0000-0000-0000-000000000002,
-      Label: Details - Hello Cake
+      Label: Details - Hello Cake,
+      Flavor: com.superlogical.terminal.shell
     }
   ],
   Invocations: [

@@ -94,7 +94,7 @@ public class LayoutTests
             => (await rex.GetWindowBlocksAsync(LiveRex.Block, cancellationToken)).All(block => block.BlockId != opened));
 
         // Then
-        await Assert.That(blocks).Contains(new RexBlock(opened, label));
+        await Assert.That(blocks.Select(block => (block.BlockId, block.Label))).Contains((opened, label));
         await Assert.That(closed).IsTrue();
     }
 

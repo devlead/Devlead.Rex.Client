@@ -1,7 +1,10 @@
+using Devlead.Rex.Client.Api.Protocol;
+
 namespace Devlead.Rex.Client;
 
 /// <summary>
-/// A layout to open in one call: a terminal, or a split of two layouts with a ratio, nested as deep as needed.
+/// A layout to open in one call: a terminal, a block of any flavor, or a split of two layouts with a ratio, nested as
+/// deep as needed.
 /// </summary>
 public abstract record RexLayout
 {
@@ -19,6 +22,38 @@ public abstract record RexLayout
         IReadOnlyList<string> Command,
         string? WorkingDirectory = null,
         RexTerminalOptions? Options = null) : RexLayout;
+
+    /// <summary>
+    /// A block of any flavor that <see cref="IRexClient.GetBlockTypesAsync"/> lists, such as
+    /// <see cref="RexFlavors.FileBrowser"/> or a block plugin's. For a terminal, <see cref="Terminal"/> is simpler.
+    /// </summary>
+    /// <param name="Flavor">The full flavor name, such as com.superlogical.fs.browser.</param>
+    /// <param name="Label">The title Rex shows.</param>
+    /// <param name="Options">
+    /// The flavor's settings, in the shape of its options schema, or null for its defaults. Rex passes them to the
+    /// block's creator unchanged.
+    /// </param>
+    public sealed record Block(string Flavor, string Label, JsonElement? Options = null) : RexLayout
+    {
+        /// <summary>The full flavor name.</summary>
+        public string Flavor { get; init; } = !string.IsNullOrWhiteSpace(Flavor)
+            ? Flavor
+            : throw new ArgumentException("A block needs a flavor.", nameof(Flavor));
+
+        /// <summary>A <see cref="RexFlavors.FileBrowser"/> block. Rex 1.1.0-preview.1 and later.</summary>
+        /// <param name="label">The title Rex shows.</param>
+        /// <param name="workingDirectory">
+        /// The folder it opens: an absolute path, or one starting with ~ for the home directory. It must exist. Null
+        /// opens the home directory.
+        /// </param>
+        public static Block FileBrowser(string label = "Files", string? workingDirectory = null)
+            => new(
+                RexFlavors.FileBrowser,
+                label,
+                workingDirectory is null
+                    ? null
+                    : JsonSerializer.SerializeToElement(new FsBlockOptions(workingDirectory), RexJsonContext.Default.FsBlockOptions));
+    }
 
     /// <summary>Two layouts beside each other.</summary>
     /// <param name="Direction">Side by side or one above the other.</param>

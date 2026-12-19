@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization.Metadata;
 using Devlead.Rex.Client.Api.Protocol;
 
 namespace Devlead.Rex.Client.Api;
@@ -10,7 +11,13 @@ public sealed partial class RexApiRexClient
     {
         RexTerminalSupport.CheckInput(parts, api.ServerApiRevision, api.Revision);
         var session = await GetSessionAsync(blockId, cancellationToken);
-        await api.CallAsync(TerminalInputRequest.From(session, blockId, parts), cancellationToken);
+        var request = TerminalInputRequest.From(session, blockId, parts);
+        await (UsesBlockMethod
+            ? api.CallAsync(
+                BlockMethod<TerminalInputResponse, TerminalInputRequest.InputArgs>(
+                    session, blockId, TerminalInputRequest.BlockMethodName, request.Args, RexJsonContext.Default.InputArgs),
+                cancellationToken)
+            : api.CallAsync(request, cancellationToken));
     }
 
     public async Task<string> CaptureAsync(string blockId, RexCapture? capture, CancellationToken cancellationToken)
@@ -18,11 +25,35 @@ public sealed partial class RexApiRexClient
         capture ??= new RexCapture();
         RexTerminalSupport.CheckCapture(capture, api.ServerApiRevision, api.Revision);
         var session = await GetSessionAsync(blockId, cancellationToken);
-        var first = await api.CallAsync(TerminalFormatRequest.From(session, blockId, capture), cancellationToken);
+        var request = TerminalFormatRequest.From(session, blockId, capture);
+        var first = await (UsesBlockMethod
+            ? api.CallAsync(
+                BlockMethod<TerminalFormatResponse, TerminalFormatRequest.FormatArgs>(
+                    session, blockId, TerminalFormatRequest.BlockMethodName, request.Args, RexJsonContext.Default.FormatArgs),
+                cancellationToken)
+            : api.CallAsync(request, cancellationToken));
         return await RexTerminalSupport.ReadAllAsync(
             first,
-            (id, offset, token) => api.CallAsync(
-                new TerminalBlobReadRequest(session, blockId, new(id, offset, TerminalFormatRequest.MaxBytes)), token),
+            (id, offset, token) =>
+            {
+                var read = new TerminalBlobReadRequest(session, blockId, new(id, offset, TerminalFormatRequest.MaxBytes));
+                return UsesBlockMethod
+                    ? api.CallAsync(
+                        BlockMethod<TerminalBlobReadResponse, TerminalBlobReadRequest.BlobArgs>(
+                            session, blockId, TerminalBlobReadRequest.BlockMethodName, read.Args, RexJsonContext.Default.BlobArgs),
+                        token)
+                    : api.CallAsync(read, token);
+            },
             cancellationToken);
     }
+
+    /// <summary>
+    /// From API revision 57, terminal methods go through block.method by their short names, which reach the terminal of
+    /// any block that has one, such as a plugin's. Their full names work only on blocks the terminal creator made.
+    /// </summary>
+    private bool UsesBlockMethod => api.Supports(RexApiFeature.PluginTerminals);
+
+    private static BlockMethodRequest<TResponse> BlockMethod<TResponse, TArgs>(
+        string session, string blockId, string method, TArgs args, JsonTypeInfo<TArgs> typeInfo)
+        => new(session, blockId, method, JsonSerializer.SerializeToElement(args, typeInfo));
 }

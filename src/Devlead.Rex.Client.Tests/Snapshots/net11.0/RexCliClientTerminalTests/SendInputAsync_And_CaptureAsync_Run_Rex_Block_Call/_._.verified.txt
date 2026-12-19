@@ -35,16 +35,16 @@ echo hi
   ],
   Calls: [
     {
-      Method: com.superlogical.terminal.input,
-      Payload: {"block_id":"block:00000000-0000-0000-0000-000000000001","args":{"parts":[{"paste":"echo hi"},{"key":"enter"}]}}
+      Method: block.method,
+      Payload: {"block_id":"block:00000000-0000-0000-0000-000000000001","method":"input","args":{"parts":[{"paste":"echo hi"},{"key":"enter"}]}}
     },
     {
-      Method: com.superlogical.terminal.format,
-      Payload: {"block_id":"block:00000000-0000-0000-0000-000000000001","args":{"format":"text","trim":true,"area":{"to":"cursor"},"max_bytes":262144}}
+      Method: block.method,
+      Payload: {"block_id":"block:00000000-0000-0000-0000-000000000001","method":"format","args":{"format":"text","trim":true,"area":{"to":"cursor"},"max_bytes":262144}}
     },
     {
-      Method: com.superlogical.terminal.blob_read,
-      Payload: {"block_id":"block:00000000-0000-0000-0000-000000000001","args":{"id":1,"offset":6,"max_bytes":262144}}
+      Method: block.method,
+      Payload: {"block_id":"block:00000000-0000-0000-0000-000000000001","method":"blob_read","args":{"id":1,"offset":6,"max_bytes":262144}}
     }
   ]
 }

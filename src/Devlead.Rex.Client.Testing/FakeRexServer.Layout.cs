@@ -77,9 +77,7 @@ public sealed partial class FakeRexServer
         switch (layout)
         {
             case { Block: { } block, Split: null }:
-                var opened = new FakeRexBlock(
-                    NewId("block", ++lastBlock), window.WindowId, block.Label, block.Options.Command, block.Options.Cwd, Owned: true);
-                blocks.Add(opened);
+                var opened = OpenBlock(block.Label, block.Flavor, block.Options, window.WindowId, host: null);
                 blockIds.Add(opened.BlockId);
                 return new FakeRexWindow.Leaf(opened.BlockId);
 
@@ -105,7 +103,7 @@ public sealed partial class FakeRexServer
                     window.WindowId,
                     [
                         new(
-                            [.. window.BlockIds.Select(blockId => new SessionViewResponse.ViewBlock(blockId, blocks[Find(blockId)].Label))],
+                            [.. window.BlockIds.Select(blockId => View(blocks[Find(blockId)]))],
                             SessionViewResponse.Layer.Tiled,
                             window.Root is { } root ? ViewOf(root, 0, 0, 1, 1) : null),
                     ],
@@ -115,6 +113,8 @@ public sealed partial class FakeRexServer
                 activeWindowId),
             RexJsonContext.Default.SessionViewResponse);
     }
+
+    private static SessionViewResponse.ViewBlock View(FakeRexBlock block) => new(block.BlockId, block.Label, block.Flavor, block.Host);
 
     private static SessionViewResponse.ViewNode ViewOf(FakeRexWindow.Node node, double x, double y, double width, double height)
     {

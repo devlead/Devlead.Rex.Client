@@ -9,6 +9,48 @@ public sealed partial class RexApiRexClient
             new SetBlockLabelRequest(await GetSessionAsync(blockId, cancellationToken), blockId, label),
             cancellationToken);
 
+    public async Task<string> NewBlockAsync(
+        string anchorBlock,
+        RexSplit split,
+        double ratio,
+        RexLayout block,
+        string? host,
+        bool focus,
+        CancellationToken cancellationToken)
+    {
+        if (!string.IsNullOrEmpty(host))
+        {
+            RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.RemoteBlocks, api.ServerApiRevision, api.Revision);
+        }
+
+        var move = RexLayoutWire.MoveBeside(null, string.Empty, anchorBlock, split, ratio);
+        var session = await GetSessionAsync(anchorBlock, cancellationToken);
+        var hostId = string.IsNullOrEmpty(host)
+            ? null
+            : RexLayoutWire.HostId(host, await api.CallAsync(new HostsListRequest(), cancellationToken));
+
+        var created = await api.CallAsync(RexLayoutWire.NewBlock(session, block, hostId), cancellationToken);
+        var blockId = created.BlockId ?? throw new RexProtocolException($"{SessionNewBlockRequest.MethodName} returned no block id.");
+
+        try
+        {
+            await api.CallAsync(move with { SessionId = session, BlockId = blockId }, cancellationToken);
+            if (focus)
+            {
+                await api.CallAsync(new FocusBlockRequest(session, blockId), cancellationToken);
+            }
+        }
+        catch
+        {
+            // A detached block nobody can see would keep running; close it.
+            await CloseBlockAsync(blockId, CancellationToken.None);
+            throw;
+        }
+
+        await DisownAsync(session, [blockId], cancellationToken);
+        return blockId;
+    }
+
     public async Task<IReadOnlyList<RexBlock>> GetWindowBlocksAsync(string blockId, CancellationToken cancellationToken)
         => (await GetWindowLayoutAsync(blockId, cancellationToken))?.Blocks ?? [];
 
