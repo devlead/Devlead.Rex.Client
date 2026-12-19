@@ -19,6 +19,7 @@ public class RexApiRevisionTests
             Accepts30 = setting.Accepts(30),
             Accepts31 = setting.Accepts(31),
             Accepts41 = setting.Accepts(41),
+            Accepts57 = setting.Accepts(57),
         });
 
         // Then
@@ -32,9 +33,9 @@ public class RexApiRevisionTests
         Func<RexApiRevision>[] settings =
         [
             () => new RexApiRevision.Exact(30),
-            () => new RexApiRevision.Exact(42),
+            () => new RexApiRevision.Exact(58),
             () => new RexApiRevision.Range(30, 41),
-            () => new RexApiRevision.Range(31, 42),
+            () => new RexApiRevision.Range(31, 58),
             () => new RexApiRevision.Range(41, 31),
         ];
 
@@ -65,8 +66,9 @@ public class RexApiRevisionTests
             ("revision 30", server => server.ApiRevision = 30),
             ("revision 31 (Rex 1.0.1)", server => server.ApiRevision = 31),
             ("revision 41 (Rex 1.0.2-preview.3)", server => server.ApiRevision = 41),
-            ("revision 42", server => server.ApiRevision = 42),
-            ("answers 42 to anything", server => server.WelcomeRevision = 42),
+            ("revision 57 (Rex 1.1.0-preview.1)", server => server.ApiRevision = 57),
+            ("revision 58", server => server.ApiRevision = 58),
+            ("answers 58 to anything", server => server.WelcomeRevision = 58),
         ];
 
         // When

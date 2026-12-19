@@ -1,0 +1,4 @@
+﻿{
+  Types: Listing block types needs Rex API revision 57 or newer, but this connection uses revision 41. The Rex server speaks revision 41; update it to one that speaks 57 or newer.,
+  Restart: Restarting a block plugin needs Rex API revision 57 or newer, but this connection uses revision 41. The Rex server speaks revision 41; update it to one that speaks 57 or newer.
+}

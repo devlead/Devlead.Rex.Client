@@ -1,0 +1,4 @@
+﻿{
+  Code: conflict,
+  Message: com.superlogical.terminal.format works only on blocks com.superlogical.terminal made, not on a com.superlogical.fs.browser block
+}

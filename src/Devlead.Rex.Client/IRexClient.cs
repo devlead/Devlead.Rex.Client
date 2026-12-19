@@ -39,6 +39,32 @@ public interface IRexClient : IAsyncDisposable
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Opens one block beside <paramref name="anchorBlock"/>, giving it <paramref name="ratio"/> (between 0 and 1) of the
+    /// anchor's space, and runs it on <paramref name="host"/> when given. Returns the new block's ID.
+    /// </summary>
+    /// <param name="anchorBlock">The block to split.</param>
+    /// <param name="split">Which side of the anchor the block goes.</param>
+    /// <param name="ratio">The new block's share of the anchor's space.</param>
+    /// <param name="block">A <see cref="RexLayout.Terminal"/> or a <see cref="RexLayout.Block"/>; not a split.</param>
+    /// <param name="host">
+    /// Null to run the block on the session's own server, or one of that server's hosts, by its label in rex hosts or its
+    /// ID (host:&lt;uuid&gt;). The block runs there and still appears in this session, as with rex split --host.
+    /// The host must offer the block's flavor. Needs <see cref="Api.RexApiFeature.RemoteBlocks"/>.
+    /// </param>
+    /// <param name="focus">Whether to focus the new block.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="ArgumentException"><paramref name="block"/> is a split, or the server has no such host.</exception>
+    /// <exception cref="Api.RexUnsupportedException"><paramref name="host"/> is given and the server can't run blocks on other hosts.</exception>
+    Task<string> NewBlockAsync(
+        string anchorBlock,
+        RexSplit split,
+        double ratio,
+        RexLayout block,
+        string? host,
+        bool focus,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Moves the border between two blocks so <paramref name="beforeBlock"/> (left or top) gets <paramref name="ratio"/> of their split.
     /// </summary>
     Task ResizeAsync(string beforeBlock, string afterBlock, RexDirection direction, double ratio, CancellationToken cancellationToken);
@@ -92,6 +118,21 @@ public interface IRexClient : IAsyncDisposable
     /// shows them. Every revision supports it.
     /// </summary>
     Task<RexServerStatus> GetServerStatusAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The kinds of block the server can make, Rex's own and block plugins', as rex block types lists them. Needs
+    /// <see cref="Api.RexApiFeature.BlockTypes"/>.
+    /// </summary>
+    /// <exception cref="Api.RexUnsupportedException">The server is older than Rex 1.1.0-preview.1.</exception>
+    Task<IReadOnlyList<RexBlockType>> GetBlockTypesAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Restarts one of the server's block plugins, by its name in <see cref="RexServerStatus.Plugins"/>. Its blocks stay
+    /// in their panes and come back when it runs again. Only works on the server's own machine. Needs
+    /// <see cref="Api.RexApiFeature.PluginRestart"/>.
+    /// </summary>
+    /// <exception cref="Api.RexUnsupportedException">The server is older than Rex 1.1.0-preview.1.</exception>
+    Task RestartPluginAsync(string name, CancellationToken cancellationToken);
 
     /// <summary>
     /// The Rex API revision this client's calls use: the one its connection settled on, or the server's for the CLI.

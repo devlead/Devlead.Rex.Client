@@ -1,0 +1,4 @@
+﻿{
+  Label: The Rex host "Studio" has no endpoint this client can connect to: foo://studio. A foo:// address goes through the rex-net-foo network plugin, which only the rex CLI can use.,
+  Address: "foo://studio" isn't an address this client can connect to. A foo:// address goes through the rex-net-foo network plugin, which only the rex CLI can use.
+}

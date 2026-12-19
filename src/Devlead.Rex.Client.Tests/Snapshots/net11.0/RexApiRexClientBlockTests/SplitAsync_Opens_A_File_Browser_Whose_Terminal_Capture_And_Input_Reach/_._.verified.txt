@@ -1,0 +1,48 @@
+﻿{
+  text:
+~/src
+  Devlead.Rex.Client
+<down>,
+  blocks: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      Label: Files,
+      Flavor: com.superlogical.fs.browser
+    },
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000001,
+      Label: ,
+      Flavor: com.superlogical.terminal.shell
+    }
+  ],
+  Calls: [
+    {
+      Method: target.resolve,
+      Payload: {"kinds":["session"],"queries":["block:00000000-0000-0000-0000-000000000001"]}
+    },
+    {
+      Method: session.attach,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    },
+    {
+      Method: session.new_split,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","anchor_id":"block:00000000-0000-0000-0000-000000000001","direction":"horizontal","side":"before","ratio":0.25,"focus":false,"layout":{"block":{"flavor":"com.superlogical.fs.browser","label":"Files","options":{"working_dir":"~/src"}}},"idempotency_key":"{key}"}
+    },
+    {
+      Method: session.disown_block,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_ids":["block:00000000-0000-0000-0000-000000000002"]}
+    },
+    {
+      Method: block.method,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000002","method":"input","args":{"parts":[{"key":"down"}]}}
+    },
+    {
+      Method: block.method,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001","block_id":"block:00000000-0000-0000-0000-000000000002","method":"format","args":{"format":"text","trim":true,"max_bytes":262144}}
+    },
+    {
+      Method: session.view,
+      Payload: {"session_id":"session:00000000-0000-0000-0000-000000000001"}
+    }
+  ]
+}

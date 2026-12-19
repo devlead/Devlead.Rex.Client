@@ -3,7 +3,7 @@ namespace Devlead.Rex.Client.Testing;
 public sealed partial class FakeRexServer
 {
     /// <summary>The Rex version server.version and rex server status report.</summary>
-    public string RexVersion { get; set; } = "1.0.2-preview.3";
+    public string RexVersion { get; set; } = "1.1.0-preview.1";
 
     /// <summary>What server.status reports: <see cref="ApiRevision"/>, and the sessions session.list lists.</summary>
     public ServerStatusResponse Status()
@@ -19,7 +19,11 @@ public sealed partial class FakeRexServer
                 StartedAt: new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
                 SessionCount: (ListsSession ? 1 : 0) + createdSessions.Count,
                 Tailscale: new("off"),
-                Listeners: [new("unix:///fake/rex/server.sock", "unix", "peer_credentials", Primary: true)]);
+                Listeners: [new("unix:///fake/rex/server.sock", "unix", "peer_credentials", Primary: true)],
+                Plugins: ApiRevision >= RexApiFeature.PluginRestart.Revision && plugins.Count > 0 ? [.. plugins] : null,
+                NetworkPlugins: ApiRevision >= RexApiFeature.PluginRestart.Revision && NetworkPlugins.Count > 0 ? [.. NetworkPlugins] : null,
+                Pairing: ApiRevision >= RexApiFeature.PluginRestart.Revision ? Pairing : null,
+                DevicePolicy: DevicePolicy);
         }
     }
 

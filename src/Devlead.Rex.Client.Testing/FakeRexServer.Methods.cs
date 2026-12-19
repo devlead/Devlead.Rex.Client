@@ -67,6 +67,10 @@ public sealed partial class FakeRexServer
                     TerminalInputRequest.MethodName => TerminalInput(Read(payload, RexJsonContext.Default.TerminalInputRequest)),
                     TerminalFormatRequest.MethodName => TerminalFormat(Read(payload, RexJsonContext.Default.TerminalFormatRequest)),
                     TerminalBlobReadRequest.MethodName => TerminalBlobRead(Read(payload, RexJsonContext.Default.TerminalBlobReadRequest)),
+                    BlockMethodRequest<RexEmptyResponse>.MethodName => BlockMethod(payload),
+                    MoveBlockRequest.MethodName => MoveBlock(Read(payload, RexJsonContext.Default.MoveBlockRequest)),
+                    BlockCreatorListRequest.MethodName => BlockCreatorList(),
+                    PluginRestartRequest.MethodName => PluginRestart(Read(payload, RexJsonContext.Default.PluginRestartRequest)),
                     _ => throw new FakeRexException("unknown_method", 404, $"Unknown method {method}"),
                 };
 
@@ -86,7 +90,7 @@ public sealed partial class FakeRexServer
     {
         lock (gate)
         {
-            return new([.. blocks.Select(block => new BlockListResponse.ListedBlock(block.BlockId, block.Label, block.WindowId))]);
+            return new([.. blocks.Select(block => new BlockListResponse.ListedBlock(block.BlockId, block.Label, block.WindowId, block.Flavor, block.Host))]);
         }
     }
 

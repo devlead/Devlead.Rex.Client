@@ -1,0 +1,89 @@
+﻿{
+  terminal: block:00000000-0000-0000-0000-000000000002,
+  browser: block:00000000-0000-0000-0000-000000000003,
+  local: block:00000000-0000-0000-0000-000000000004,
+  Invocations: [
+    [
+      server,
+      status,
+      --json
+    ],
+    [
+      block,
+      new,
+      -b,
+      block:00000000-0000-0000-0000-000000000001,
+      --split=below,
+      --ratio,
+      30,
+      --label,
+      Build,
+      --focus=false,
+      --host,
+      Studio,
+      com.superlogical.terminal.shell,
+      {"command":["make"],"shell":"none","cwd":"/src"}
+    ],
+    [
+      block,
+      new,
+      -b,
+      block:00000000-0000-0000-0000-000000000001,
+      --split=left,
+      --ratio,
+      25,
+      --label,
+      Files,
+      --focus=true,
+      --host,
+      Studio,
+      com.superlogical.fs.browser,
+      {"working_dir":"~"}
+    ],
+    [
+      api,
+      call,
+      -s,
+      block:00000000-0000-0000-0000-000000000001,
+      session.new_split,
+      {"anchor_id":"block:00000000-0000-0000-0000-000000000001","direction":"horizontal","side":"after","ratio":0.5,"focus":false,"layout":{"block":{"flavor":"com.superlogical.fs.browser","label":"Files"}},"idempotency_key":"{key}"}
+    ]
+  ],
+  Blocks: [
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000001,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: ,
+      Owned: false,
+      Flavor: com.superlogical.terminal.shell
+    },
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000002,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: Build,
+      Command: [
+        make
+      ],
+      WorkingDirectory: /src,
+      Owned: true,
+      Flavor: com.superlogical.terminal.shell,
+      Host: host:00000000-0000-0000-0000-000000000001
+    },
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000003,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: Files,
+      Owned: true,
+      Flavor: com.superlogical.fs.browser,
+      Host: host:00000000-0000-0000-0000-000000000001,
+      Options: {"working_dir":"~"}
+    },
+    {
+      BlockId: block:00000000-0000-0000-0000-000000000004,
+      WindowId: window:00000000-0000-0000-0000-000000000001,
+      Label: Files,
+      Owned: true,
+      Flavor: com.superlogical.fs.browser
+    }
+  ]
+}

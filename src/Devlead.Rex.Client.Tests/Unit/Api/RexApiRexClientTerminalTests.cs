@@ -105,7 +105,7 @@ public class RexApiRexClientTerminalTests
         }
 
         // Then
-        await Verify(server.Calls.Where(call => call.Method == TerminalFormatRequest.MethodName));
+        await Verify(server.Calls.Where(call => call.Method is TerminalFormatRequest.MethodName or BlockMethodRequest<TerminalFormatResponse>.MethodName));
     }
 
     [Test]

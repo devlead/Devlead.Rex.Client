@@ -40,6 +40,34 @@ public sealed class FakeRexClient(FakeRexServer server, RexApiRevision? revision
         return Task.FromResult(RexLayoutWire.ToResult(result));
     }
 
+    public async Task<string> NewBlockAsync(
+        string anchorBlock,
+        RexSplit split,
+        double ratio,
+        RexLayout block,
+        string? host,
+        bool focus,
+        CancellationToken cancellationToken)
+    {
+        if (!string.IsNullOrEmpty(host))
+        {
+            RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.RemoteBlocks, await GetApiRevisionAsync(cancellationToken), revision);
+        }
+
+        var move = RexLayoutWire.MoveBeside(server.SessionId, string.Empty, anchorBlock, split, ratio);
+        var hostId = string.IsNullOrEmpty(host) ? null : RexLayoutWire.HostId(host, Call(new HostsListRequest()));
+        var created = Call(RexLayoutWire.NewBlock(server.SessionId, block, hostId));
+        var blockId = created.BlockId!;
+        Call(move with { BlockId = blockId });
+        if (focus)
+        {
+            Call(new FocusBlockRequest(server.SessionId, blockId));
+        }
+
+        Call(new DisownBlockRequest(server.SessionId, [blockId]));
+        return blockId;
+    }
+
     public Task ResizeAsync(string beforeBlock, string afterBlock, RexDirection direction, double ratio, CancellationToken cancellationToken)
     {
         Call(new ResizePaneRequest(server.SessionId, direction, beforeBlock, afterBlock, ratio));
@@ -112,26 +140,63 @@ public sealed class FakeRexClient(FakeRexServer server, RexApiRevision? revision
     public Task<RexServerStatus> GetServerStatusAsync(CancellationToken cancellationToken)
         => Task.FromResult(RexServerStatus.From(Call(new ServerStatusRequest()), Call(new ServerVersionRequest()).RexVersion));
 
+    public async Task<IReadOnlyList<RexBlockType>> GetBlockTypesAsync(CancellationToken cancellationToken)
+    {
+        RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.BlockTypes, await GetApiRevisionAsync(cancellationToken), revision);
+        return RexBlockType.From(Call(new BlockCreatorListRequest()));
+    }
+
+    public async Task RestartPluginAsync(string name, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.PluginRestart, await GetApiRevisionAsync(cancellationToken), revision);
+        Call(new PluginRestartRequest(name));
+    }
+
     /// <summary>The revision the server's <see cref="FakeRexServer.ApiRevision"/> and the setting agree on.</summary>
     public Task<int> GetApiRevisionAsync(CancellationToken cancellationToken)
         => Task.FromResult(Math.Min(server.ApiRevision, revision.Highest));
 
     public async Task SendInputAsync(string blockId, IReadOnlyList<RexInput> parts, CancellationToken cancellationToken)
     {
-        RexTerminalSupport.CheckInput(parts, await GetApiRevisionAsync(cancellationToken), revision);
-        Call(TerminalInputRequest.From(server.SessionId, blockId, parts));
+        var connection = await GetApiRevisionAsync(cancellationToken);
+        RexTerminalSupport.CheckInput(parts, connection, revision);
+        var request = TerminalInputRequest.From(server.SessionId, blockId, parts);
+        _ = UsesBlockMethod(connection)
+            ? Call(BlockMethod<TerminalInputResponse, TerminalInputRequest.InputArgs>(
+                blockId, TerminalInputRequest.BlockMethodName, request.Args, RexJsonContext.Default.InputArgs))
+            : Call(request);
     }
 
     public async Task<string> CaptureAsync(string blockId, RexCapture? capture, CancellationToken cancellationToken)
     {
         capture ??= new RexCapture();
-        RexTerminalSupport.CheckCapture(capture, await GetApiRevisionAsync(cancellationToken), revision);
+        var connection = await GetApiRevisionAsync(cancellationToken);
+        RexTerminalSupport.CheckCapture(capture, connection, revision);
+        var request = TerminalFormatRequest.From(server.SessionId, blockId, capture);
+        var blockMethod = UsesBlockMethod(connection);
         return await RexTerminalSupport.ReadAllAsync(
-            Call(TerminalFormatRequest.From(server.SessionId, blockId, capture)),
-            (id, offset, _) => Task.FromResult(
-                Call(new TerminalBlobReadRequest(server.SessionId, blockId, new(id, offset, TerminalFormatRequest.MaxBytes)))),
+            blockMethod
+                ? Call(BlockMethod<TerminalFormatResponse, TerminalFormatRequest.FormatArgs>(
+                    blockId, TerminalFormatRequest.BlockMethodName, request.Args, RexJsonContext.Default.FormatArgs))
+                : Call(request),
+            (id, offset, _) =>
+            {
+                var read = new TerminalBlobReadRequest(server.SessionId, blockId, new(id, offset, TerminalFormatRequest.MaxBytes));
+                return Task.FromResult(blockMethod
+                    ? Call(BlockMethod<TerminalBlobReadResponse, TerminalBlobReadRequest.BlobArgs>(
+                        blockId, TerminalBlobReadRequest.BlockMethodName, read.Args, RexJsonContext.Default.BlobArgs))
+                    : Call(read));
+            },
             cancellationToken);
     }
+
+    /// <summary>As the API client does, from revision 57 terminal methods go through block.method by their short names.</summary>
+    private static bool UsesBlockMethod(int connection) => connection >= RexApiFeature.PluginTerminals.Revision;
+
+    private BlockMethodRequest<TResponse> BlockMethod<TResponse, TArgs>(
+        string blockId, string method, TArgs args, System.Text.Json.Serialization.Metadata.JsonTypeInfo<TArgs> typeInfo)
+        => new(server.SessionId, blockId, method, JsonSerializer.SerializeToElement(args, typeInfo));
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 

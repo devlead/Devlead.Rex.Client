@@ -2,7 +2,7 @@
   Revision: Negotiate,
   ServerApiRevision: 31,
   HelloRevisions: [
-    41
+    57
   ],
   Features: [
     {
@@ -13,6 +13,26 @@
     {
       Name: Capturing part of a terminal,
       Revision: 41,
+      Supported: false
+    },
+    {
+      Name: Reaching the terminal of a plugin block,
+      Revision: 57,
+      Supported: false
+    },
+    {
+      Name: Running a block on another host,
+      Revision: 57,
+      Supported: false
+    },
+    {
+      Name: Listing block types,
+      Revision: 57,
+      Supported: false
+    },
+    {
+      Name: Restarting a block plugin,
+      Revision: 57,
       Supported: false
     }
   ]

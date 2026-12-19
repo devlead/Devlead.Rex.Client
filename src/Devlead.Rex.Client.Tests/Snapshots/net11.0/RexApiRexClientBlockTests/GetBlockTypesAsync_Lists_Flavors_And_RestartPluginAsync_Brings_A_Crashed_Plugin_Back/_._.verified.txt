@@ -1,0 +1,84 @@
+﻿{
+  crashed: [
+    {
+      Flavor: com.superlogical.terminal.shell,
+      Title: Shell,
+      Description: A Shell.,
+      Creator: com.superlogical.terminal,
+      Available: true,
+      HasTerminal: true
+    },
+    {
+      Flavor: com.superlogical.fs.browser,
+      Title: File browser,
+      Description: A File browser.,
+      Creator: com.superlogical.fs,
+      Available: true,
+      HasTerminal: true
+    },
+    {
+      Flavor: com.superlogical.fs.fs,
+      Title: Filesystem,
+      Description: A Filesystem.,
+      Creator: com.superlogical.fs,
+      Available: true,
+      HasTerminal: false
+    },
+    {
+      Flavor: com.superlogical.tunnel.dial,
+      Title: Dial tunnel,
+      Description: A Dial tunnel.,
+      Creator: com.superlogical.tunnel,
+      Available: true,
+      HasTerminal: false
+    },
+    {
+      Flavor: com.superlogical.tunnel.listen,
+      Title: Listen tunnel,
+      Description: A Listen tunnel.,
+      Creator: com.superlogical.tunnel,
+      Available: true,
+      HasTerminal: false
+    },
+    {
+      Flavor: com.example.notes.page,
+      Title: Notes,
+      Description: A Notes.,
+      Creator: notes,
+      Available: false,
+      Reason: plugin_crashed,
+      HasTerminal: true
+    }
+  ],
+  crashedStatus: [
+    {
+      Name: notes,
+      Running: false,
+      State: unavailable,
+      Reason: plugin_crashed,
+      Version: 1.0.0,
+      LastError: the plugin crashed (exit status 1)
+    }
+  ],
+  restarted: {
+    Flavor: com.example.notes.page,
+    Title: Notes,
+    Description: A Notes.,
+    Creator: notes,
+    Available: true,
+    HasTerminal: true
+  },
+  restartedStatus: [
+    {
+      Name: notes,
+      Running: true,
+      Pid: 6000,
+      Version: 1.0.0,
+      Restarts: 1,
+      LastError: the plugin crashed (exit status 1)
+    }
+  ],
+  RestartedPlugins: [
+    notes
+  ]
+}

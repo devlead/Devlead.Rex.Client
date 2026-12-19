@@ -29,6 +29,22 @@ public class RexFileCopierTests
     }
 
     [Test]
+    public async Task CopyToAsync_Falls_Back_To_Rex_Cp_For_A_Network_Plugin_Address()
+    {
+        // Given
+        using var temp = new TempDirectory();
+        var (copier, server, runner) = ServiceProviderFixture.GetRequiredService<IRexFileCopier, FakeRexServer, FakeRexCliRunner>();
+        var source = temp.AddFile("notes.txt", "hello");
+
+        // When
+        var result = await copier.CopyToAsync([source], "~", new RexCopyOptions(Host: "foo://studio"));
+
+        // Then
+        await Verify(new { result, Transfers = server.Transfers.Count, runner.Invocations, Copied = server.FileSystem.Get("~/notes.txt")?.Content })
+            .ScrubLinesWithReplace(temp.Scrub);
+    }
+
+    [Test]
     public async Task CopyToAsync_Does_Not_Fall_Back_When_The_Copy_Fails()
     {
         // Given

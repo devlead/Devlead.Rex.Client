@@ -11,6 +11,24 @@ public sealed partial class RexCliClient
         return RexServerStatus.From(status, null);
     }
 
+    public async Task<IReadOnlyList<RexBlockType>> GetBlockTypesAsync(CancellationToken cancellationToken)
+    {
+        Api.RexUnsupportedException.ThrowIfUnsupported(Api.RexApiFeature.BlockTypes, await GetApiRevisionAsync(cancellationToken));
+        return RexBlockType.From(
+            await RunJsonAsync(["block", "types", "--json"], RexJsonContext.Default.BlockCreatorListResponse, cancellationToken));
+    }
+
+    /// <remarks>rex has no command for it, so it goes through rex api call.</remarks>
+    public async Task RestartPluginAsync(string name, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Api.RexUnsupportedException.ThrowIfUnsupported(Api.RexApiFeature.PluginRestart, await GetApiRevisionAsync(cancellationToken));
+        var request = new PluginRestartRequest(name);
+        await runner.RunAsync(
+            ["api", "call", PluginRestartRequest.MethodName, JsonSerializer.Serialize(request, RexJsonContext.Default.PluginRestartRequest)],
+            cancellationToken);
+    }
+
     private async Task<ServerStatusResponse> GetStatusAsync(CancellationToken cancellationToken)
     {
         var status = await RunJsonAsync(["server", "status", "--json"], RexJsonContext.Default.ServerStatusResponse, cancellationToken);

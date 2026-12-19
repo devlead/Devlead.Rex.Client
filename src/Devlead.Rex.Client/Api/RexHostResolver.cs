@@ -10,7 +10,10 @@ public sealed class RexHostResolver(RexEnvironment environment, IRexStreamConnec
     /// <param name="host">Null or empty for the local server (REX_SERVER), a label from rex hosts, or an address.</param>
     /// <param name="cancellationToken">Cancels the lookup.</param>
     /// <exception cref="ArgumentException">No host has that label, and it isn't an address.</exception>
-    /// <exception cref="RexProtocolException">The local server, which keeps the hosts, can't be reached.</exception>
+    /// <exception cref="RexProtocolException">
+    /// The local server, which keeps the hosts, can't be reached, or the address is one this client can't connect to,
+    /// such as a network plugin's foo://studio, which the rex CLI can.
+    /// </exception>
     public async Task<RexEndpoint> ResolveAsync(string? host, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(host))
@@ -24,7 +27,8 @@ public sealed class RexHostResolver(RexEnvironment environment, IRexStreamConnec
         {
             return RexEndpoint.TryParse(host, out var address)
                 ? address
-                : throw new ArgumentException($"\"{host}\" isn't an address this client can connect to.", nameof(host));
+                : throw new RexProtocolException(
+                    $"\"{host}\" isn't an address this client can connect to.{NetworkPluginHint([host])}");
         }
 
         if (Local() is { } local)
@@ -43,7 +47,7 @@ public sealed class RexHostResolver(RexEnvironment environment, IRexStreamConnec
                 }
 
                 throw new RexProtocolException(
-                    $"The Rex host \"{host}\" has no endpoint this client can connect to: {string.Join(", ", match.Endpoints ?? [])}");
+                    $"The Rex host \"{host}\" has no endpoint this client can connect to: {string.Join(", ", match.Endpoints ?? [])}.{NetworkPluginHint(match.Endpoints ?? [])}");
             }
         }
 
@@ -52,6 +56,19 @@ public sealed class RexHostResolver(RexEnvironment environment, IRexStreamConnec
             ? bare
             : throw new ArgumentException($"No Rex host is named \"{host}\". Run rex hosts to see them.", nameof(host));
     }
+
+    /// <summary>
+    /// Addresses such as foo://studio go through a Rex network plugin, rex-net-foo, which only the rex CLI runs. The rex CLI
+    /// can still reach them, so callers that fall back to it, such as <see cref="Files.RexFileCopier"/>, do.
+    /// </summary>
+    private static string NetworkPluginHint(IEnumerable<string> addresses)
+        => addresses
+            .Select(address => address.IndexOf("://", StringComparison.Ordinal) is > 0 and var end ? address[..end] : null)
+            .FirstOrDefault(scheme => scheme is not null && !KnownSchemes.Contains(scheme)) is { } plugin
+            ? $" A {plugin}:// address goes through the rex-net-{plugin} network plugin, which only the rex CLI can use."
+            : string.Empty;
+
+    private static readonly HashSet<string> KnownSchemes = new(["npipe", "unix", "tcp", "http", "https", "ws", "wss", "ssh"], StringComparer.OrdinalIgnoreCase);
 
     private RexEndpoint? Local()
         => RexEndpoint.TryParse(environment.Server, out var local) && local is not RexEndpoint.Https ? local : null;

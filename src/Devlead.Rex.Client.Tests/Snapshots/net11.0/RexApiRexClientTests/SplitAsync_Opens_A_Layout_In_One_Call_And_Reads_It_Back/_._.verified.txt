@@ -84,19 +84,23 @@
     Blocks: [
       {
         BlockId: block:00000000-0000-0000-0000-000000000001,
-        Label: 
+        Label: ,
+        Flavor: com.superlogical.terminal.shell
       },
       {
         BlockId: block:00000000-0000-0000-0000-000000000002,
-        Label: Status
+        Label: Status,
+        Flavor: com.superlogical.terminal.shell
       },
       {
         BlockId: block:00000000-0000-0000-0000-000000000003,
-        Label: Menu
+        Label: Menu,
+        Flavor: com.superlogical.terminal.shell
       },
       {
         BlockId: block:00000000-0000-0000-0000-000000000004,
-        Label: Shell
+        Label: Shell,
+        Flavor: com.superlogical.terminal.shell
       }
     ]
   },

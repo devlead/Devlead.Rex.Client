@@ -8,10 +8,15 @@ public class RexApiRexClientServerTests
         // Given
         var statuses = new Dictionary<int, object>();
 
-        foreach (var revision in new[] { 31, 41 })
+        foreach (var (revision, version) in new[] { (31, "1.0.1"), (41, "1.0.2-preview.3"), (57, "1.1.0-preview.1") })
         {
             var (factory, server) = ServiceProviderFixture.GetRequiredService<IRexClientFactory, FakeRexServer>(
-                services => services.AddFakeRexServer(fake => (fake.ApiRevision, fake.RexVersion) = (revision, revision == 31 ? "1.0.1" : "1.0.2-preview.3")));
+                services => services.AddFakeRexServer(fake =>
+                {
+                    (fake.ApiRevision, fake.RexVersion) = (revision, version);
+                    fake.AddPlugin("notes", "com.example.notes.page", "Notes");
+                    fake.NetworkPlugins.Add(new("foo", "needs_login", ["foo://studio"], AuthUrl: "https://foo.example/login"));
+                }));
             await using var client = await factory.CreateAsync(forceCli: false, CancellationToken.None);
 
             // When

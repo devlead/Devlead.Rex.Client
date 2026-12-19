@@ -12,8 +12,8 @@ public sealed record LayoutNode(LayoutNode.LayoutBlock? Block = null, LayoutNode
 
     /// <param name="Flavor">What kind of block, such as <see cref="TerminalFlavor"/>.</param>
     /// <param name="Label">The title Rex shows.</param>
-    /// <param name="Options">The terminal's options.</param>
-    public sealed record LayoutBlock(string Flavor, string Label, TerminalOptions Options);
+    /// <param name="Options">The flavor's settings, such as a terminal's <see cref="TerminalOptions"/>, or null for its defaults.</param>
+    public sealed record LayoutBlock(string Flavor, string Label, JsonElement? Options = null);
 
     /// <param name="Direction">Side by side or one above the other.</param>
     /// <param name="Ratio">The before (left or top) part's share.</param>

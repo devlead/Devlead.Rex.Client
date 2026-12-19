@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/Devlead.Rex.Client.svg)](https://www.nuget.org/packages/Devlead.Rex.Client)
 [![NuGet](https://img.shields.io/nuget/v/Devlead.Rex.Client.Testing.svg?label=Devlead.Rex.Client.Testing)](https://www.nuget.org/packages/Devlead.Rex.Client.Testing)
 
-A .NET client for [Rex](https://superlogical.com/): open panes, tabs and layouts, copy files, forward ports, follow events and report program status, from a program running in a Rex terminal.
+A .NET client for [Rex](https://superlogical.com/): open panes, tabs and layouts, run blocks of any flavor on this host or another, copy files, forward ports, follow events and report program status, from a program running in a Rex terminal.
 
 The client talks to the Rex server's API over the pipe or socket in `REX_SERVER`, and falls back to the `rex` CLI when the API can't be reached.
 
@@ -70,6 +70,27 @@ var screen = await rex.CaptureAsync(logs, new RexCapture(Area: new RexCaptureAre
 
 `RexInput` parts are `Text` (sent as it is), `Paste` and `Key` (such as `enter`, `tab` or `ctrl+c`). Captures longer than one reply are read to the end.
 
+On API revision 57 (Rex 1.1.0-preview.1) both reach the terminal of any block that has one, such as the file browser or a block plugin's, not just shells. Before that they reach only shells.
+
+### Blocks of any flavor, and on other hosts
+
+Rex 1.1.0-preview.1 can make blocks of any flavor its server offers, Rex's own and block plugins', and run a block on another of the server's hosts while it shows in this session.
+
+```csharp
+// What the server can make, as rex block types lists it. Needs API revision 57.
+var types = await rex.GetBlockTypesAsync(cancellationToken);
+
+// A file browser beside this pane. RexLayout.Block takes any flavor, with its options as JSON, in any layout.
+var files = await rex.SplitAsync(
+    environment.Block!, RexSplit.Left, 0.25, RexLayout.Block.FileBrowser("Files", "~/src"), focus: false, cancellationToken);
+
+// A terminal on another host, in this session, as rex split --host does. The host is a label or ID from rex hosts.
+var build = await rex.NewBlockAsync(
+    environment.Block!, RexSplit.Below, 0.3, new RexLayout.Terminal("Build", ["make"]), host: "studio", focus: false, cancellationToken);
+```
+
+`NewBlockAsync` opens one `Terminal` or `Block`. With a host it needs `RexApiFeature.RemoteBlocks` (revision 57); without one it works on every revision. `RexBlock.Flavor` and `RexBlock.Host` say what a pane is and where it runs. `RexFlavors` names the flavors Rex comes with.
+
 ### Copying files
 
 ```csharp
@@ -77,7 +98,7 @@ var result = await copier.CopyToAsync(          // IRexFileCopier
     ["./publish"], "/srv/app", new RexCopyOptions(Host: "build-box", Recursive: true), cancellationToken);
 ```
 
-`CopyFromAsync` copies the other way. Both report progress through `RexCopyOptions.Progress`.
+`CopyFromAsync` copies the other way. Both report progress through `RexCopyOptions.Progress`. A host this client can't reach itself, such as one at a network plugin's address like `foo://studio`, is copied to with `rex cp`, which can.
 
 ### Forwarding ports
 
@@ -107,12 +128,13 @@ Rex numbers its control API in revisions. The client asks for a revision when it
 |---|---|
 | 1.0.1 | 31 |
 | 1.0.2-preview.3 | 41 |
+| 1.1.0-preview.1 | 57 |
 
-This library speaks revisions 31 to 41 (`RexApiRevision.Oldest` and `RexApiRevision.Latest`). `RexApiRevision` sets which of them a client accepts:
+This library speaks revisions 31 to 57 (`RexApiRevision.Oldest` and `RexApiRevision.Latest`). `RexApiRevision` sets which of them a client accepts:
 
 | Setting | Asks for | Accepts | Use it to |
 |---|---|---|---|
-| `new RexApiRevision.Negotiate()` (the default) | 41 | 31 to 41 | Work with every server, with the features of its revision. |
+| `new RexApiRevision.Negotiate()` (the default) | 57 | 31 to 57 | Work with every server, with the features of its revision. |
 | `new RexApiRevision.Range(41, 41)` | the maximum | minimum to maximum | Require a revision's features, and fail at connect on an older server. |
 | `new RexApiRevision.Exact(31)` | 31 | only 31 | Pin the protocol, as this library did before it could negotiate. |
 
@@ -130,12 +152,16 @@ The features that need more than revision 31:
 |---|---|---|
 | `IRexClient.SendInputAsync` | `TerminalInput` | 41 |
 | `IRexClient.CaptureAsync` with `RexCapture.Area` | `TerminalCaptureArea` | 41 |
+| Input and capture on any block with a terminal, such as a plugin's | `PluginTerminals` | 57 |
+| `IRexClient.NewBlockAsync` with a host | `RemoteBlocks` | 57 |
+| `IRexClient.GetBlockTypesAsync` | `BlockTypes` | 57 |
+| `IRexClient.RestartPluginAsync` | `PluginRestart` | 57 |
 
 What can go wrong, and what to do:
 
 | Error | When | Fix |
 |---|---|---|
-| `ArgumentOutOfRangeException` | A setting names a revision outside 31 to 41, or a `Range` minimum above its maximum. | Use a revision this library speaks. |
+| `ArgumentOutOfRangeException` | A setting names a revision outside 31 to 57, or a `Range` minimum above its maximum. | Use a revision this library speaks. |
 | `RexProtocolException` at connect | The server answered with a revision the setting doesn't accept, such as a 1.0.1 server and `Exact(41)`. The message names both and the fix. `RexClientFactory` falls back to the `rex` CLI then. | Update the server, or widen the setting. |
 | `RexUnsupportedException` (a `NotSupportedException`) | A feature needs a newer revision than the connection uses. Thrown before anything is sent. The message says whether the server or the setting holds it back. | Check `IRexClient.SupportsAsync` or `RexApiClient.Supports` first and pick another way, update the server, or widen the setting. |
 
@@ -146,6 +172,8 @@ Revision 41 also adds fields the client reads where they help: `RexEvent.Session
 ### Server status
 
 `IRexClient.GetServerStatusAsync` reports what `rex server status` shows: the Rex version, the API revisions the server speaks, its process and start time, how many sessions it has, where it listens, and built-in Tailscale's state. Every revision supports it. Through the API it asks `server.status` and `server.version`; through the CLI it runs `rex server status --json`, which also settles `GetApiRevisionAsync`.
+
+From Rex 1.1.0-preview.1 it also reports the block plugins (`Plugins`), the network plugins with their sign-in links (`NetworkPlugins`), pairing (`Pairing`) and the device policy (`DevicePolicy`). Tailscale is a separate program there, `rex-net-tailscale`, so `Tailscale` is null on a server without it. `IRexClient.RestartPluginAsync` restarts a block plugin, on the server's own machine only.
 
 ```csharp
 var status = await rex.GetServerStatusAsync(cancellationToken);
@@ -178,7 +206,7 @@ await rex.SplitAsync(server.HostBlock, RexSplit.Left, 30, "Info", focus: false, 
 // server.Blocks and server.Calls show what the app did.
 ```
 
-`FakeRexServer.ApiRevision` sets the revision the fake speaks, 41 unless set; set 31 to test an app against Rex 1.0.1. `RexVersion` sets the version its status reports. `SetTerminalText` and `TerminalText` stand in for what a pane shows.
+`FakeRexServer.ApiRevision` sets the revision the fake speaks, 57 unless set; set 31 to test an app against Rex 1.0.1, or 41 against 1.0.2-preview.3. `RexVersion` sets the version its status reports. `SetTerminalText` and `TerminalText` stand in for what a pane shows. `AddHost` adds a host and returns its ID, `AddPlugin` and `CrashPlugin` a block plugin and its crash, and `NetworkPlugins`, `Pairing` and `DevicePolicy` set what its status reports; `RestartedPlugins` lists the restarts.
 
 ## Sample
 
@@ -191,7 +219,7 @@ dotnet run --project sample/Devlead.Rex.Client.Sample -- layout window
 
 | Branch | Commands |
 |---|---|
-| `info` | `env`, `sessions`, `hosts`, `server` |
+| `info` | `env`, `sessions`, `hosts`, `server`, `types` |
 | `layout` | `split`, `window`, `show` |
 | `files` | `push`, `pull` |
 | `forward` | `start`, `list`, `close`, `parse` |
@@ -199,7 +227,7 @@ dotnet run --project sample/Devlead.Rex.Client.Sample -- layout window
 | `terminal` | `send`, `capture` |
 | `events` | `watch` |
 
-The commands that call the API directly (`info`, `events`) take `--revision negotiate|31|31-41`. `info server` also takes `--cli`, to read the status through the `rex` CLI.
+The commands that call the API directly (`info`, `events`) take `--revision negotiate|31|31-57`. `info server` also takes `--cli`, to read the status through the `rex` CLI. `layout split` takes `--flavor` and `--options` to open a block of another flavor, such as `com.superlogical.fs.browser`, and `--host` to run it on another host.
 
 ## Building
 

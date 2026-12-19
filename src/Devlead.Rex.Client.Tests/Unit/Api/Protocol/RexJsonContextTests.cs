@@ -17,7 +17,10 @@ public class RexJsonContextTests
                 NewSplitRequest.Before,
                 0.3,
                 Focus: false,
-                new(new(NewSplitRequest.TerminalFlavor, "Info", new(["myapp", "info"], "none", "/work")))),
+                new(new(
+                    NewSplitRequest.TerminalFlavor,
+                    "Info",
+                    JsonSerializer.SerializeToElement(new TerminalOptions(["myapp", "info"], "none", "/work"), RexJsonContext.Default.TerminalOptions)))),
             new DisownBlockRequest("session:1", ["block:2"]),
             new ResizePaneRequest(null, RexDirection.Vertical, "block:1", "block:2", 0.1),
             new SetBlockLabelRequest(null, "block:2", "Info - hello.cs"),
@@ -130,11 +133,27 @@ public class RexJsonContextTests
              "listeners":[{"endpoint":"unix:///run/user/1000/rex/server.sock","transport":"unix","primary":true}],"you":{"kind":"unix_peer"}}
             """;
 
+        // Trimmed from rex server status --json on 1.1.0-preview.1, with a plugin, a network plugin and a managed policy.
+        const string Plugins = """
+            {"endpoint":"npipe:////./pipe/rex","pid":303,"instance_id":"instance-3","host_id":"host-3","started_at":"2026-12-19T20:52:44.5457283Z",
+             "rex_version":"1.1.0-preview.1","api_revision":57,"exit_empty":false,"session_count":1,"pairing":{"state":"off"},
+             "listeners":[{"endpoint":"npipe:////./pipe/rex","transport":"named_pipe","admission":"peer_credentials","primary":true}],
+             "plugins":[{"name":"notes","pid":4711,"version":"0.2.0","restarts":2,
+                         "last_error":{"message":"the plugin crashed (exit status 1)","plugin_message":"bad settings","at":"2026-12-19T20:53:00Z"}},
+                        {"name":"broken","availability":{"state":"unavailable","reason":"plugin_crashed","message":"the plugin crashed","retry_at":"2026-12-19T21:00:00Z"}}],
+             "plugins_generation":3,
+             "network_plugins":[{"network":"foo","addresses":["foo://studio"],"state":"needs_login","auth_url":"https://foo.example/login"}],
+             "device_policy":{"managed":true,"managed_by":"Example Corp","remote_access":{"allowed":true},"tailscale":{"allowed":true},
+                              "anonymous":{"allowed":false,"cause":"key","key":"allow_anonymous","reason":"Example Corp turned it off."},
+                              "pairing":{"allowed":true},"network_plugins":{"allowed":true},"websocket_origins":{"any":true}}}
+            """;
+
         // When
         var api = JsonSerializer.Deserialize(Api, RexJsonContext.Default.ServerStatusResponse);
         var cli = JsonSerializer.Deserialize(Cli, RexJsonContext.Default.ServerStatusResponse);
+        var plugins = RexServerStatus.From(JsonSerializer.Deserialize(Plugins, RexJsonContext.Default.ServerStatusResponse)!, null);
 
         // Then
-        await Verify(new { api, cli });
+        await Verify(new { api, cli, plugins });
     }
 }
