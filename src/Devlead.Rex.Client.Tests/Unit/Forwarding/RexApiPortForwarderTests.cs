@@ -68,18 +68,7 @@ public class RexApiPortForwarderTests
         await using var run = await forwarder.StartAsync([RexForward.ParseRemote($"0:127.0.0.1:{LoopbackEcho.UnusedPort()}")]);
 
         // When
-        string reply;
-        try
-        {
-            using var connection = await server.ConnectToTunnelAsync(run.Forwards[0].BlockId);
-            reply = await LoopbackEcho.ExchangeAsync(connection);
-        }
-        catch (SocketException ex) when (ex.SocketErrorCode is SocketError.ConnectionReset)
-        {
-            // On Linux the reset can come before the connect has finished, and the connect reports it.
-            reply = "reset";
-        }
-
+        var reply = await LoopbackEcho.ExchangeAsync(() => server.ConnectToTunnelAsync(run.Forwards[0].BlockId));
         await Eventually.TrueAsync(() => server.Transfers.Count == 1, "the tunnel stream to end");
 
         // Then
