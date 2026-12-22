@@ -11,7 +11,7 @@ public sealed class TypesCommand(IAnsiConsole console, IRexClientFactory clients
         await using var rex = await clients.CreateAsync(settings.ForceCli, cancellationToken);
         var types = await rex.GetBlockTypesAsync(cancellationToken);
 
-        var table = new Table().AddColumns("Flavor", "Title", "State", "Terminal", "Description");
+        var table = new Table().AddColumns("Flavor", "Title", "State", "Terminal", "Opens", "Description");
         foreach (var type in types)
         {
             table.AddRow(
@@ -19,6 +19,7 @@ public sealed class TypesCommand(IAnsiConsole console, IRexClientFactory clients
                 Markup.Escape(type.Title),
                 type.Available ? "[green]available[/]" : $"[red]{Markup.Escape(type.Reason ?? "unavailable")}[/]",
                 type.HasTerminal ? "yes" : string.Empty,
+                Markup.Escape(Opens(type)),
                 Markup.Escape(type.Description));
         }
 
@@ -26,4 +27,8 @@ public sealed class TypesCommand(IAnsiConsole console, IRexClientFactory clients
         console.MarkupLineInterpolated($"[grey]Through {rex.Transport}.[/]");
         return 0;
     }
+
+    // What layout open sends it, with (fallback) on types it takes only when nothing else claims them.
+    private static string Opens(RexBlockType type)
+        => string.Join(", ", type.Opens.Select(claim => string.Join(", ", claim.Types) + (claim.Fallback ? " (fallback)" : string.Empty)));
 }

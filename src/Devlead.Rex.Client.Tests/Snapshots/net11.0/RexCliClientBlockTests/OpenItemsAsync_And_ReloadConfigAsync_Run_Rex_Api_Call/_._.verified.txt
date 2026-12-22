@@ -1,0 +1,51 @@
+﻿{
+  opened: {
+    BlockId: block:00000000-0000-0000-0000-000000000002,
+    Flavor: com.superlogical.viewer.file,
+    MediaType: text/csv
+  },
+  reload: {
+    Generation: 2,
+    Diagnostics: [
+      {
+        Severity: warning,
+        Message: nope_action isn't an action,
+        Source: init.lua:1,
+        IsError: false
+      }
+    ],
+    HasErrors: false
+  },
+  HasErrors: false,
+  Invocations: [
+    [
+      server,
+      status,
+      --json
+    ],
+    [
+      api,
+      call,
+      -s,
+      block:00000000-0000-0000-0000-000000000001,
+      session.open_items,
+      {"items":[{"kind":"file","path":"{temp}/report.csv"}],"opener":"block:00000000-0000-0000-0000-000000000001","with":"com.superlogical.viewer.file","direction":"vertical"}
+    ],
+    [
+      api,
+      call,
+      server.config_reload,
+      {}
+    ]
+  ],
+  OpenedItems: [
+    {
+      Paths: [
+        {temp}/report.csv
+      ],
+      Flavor: com.superlogical.viewer.file,
+      MediaType: text/csv,
+      BlockId: block:00000000-0000-0000-0000-000000000002
+    }
+  ]
+}

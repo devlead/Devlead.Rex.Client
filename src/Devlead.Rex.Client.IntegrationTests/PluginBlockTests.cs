@@ -52,6 +52,8 @@ public class PluginBlockTests
         IReadOnlyList<RexBlock> blocks;
         try
         {
+            // Without a Rex app attached, the browser draws only once something touches it, so press a key that moves its cursor.
+            await rex.SendInputAsync(browser, [new RexInput.Key("down")], cancellationToken);
             await LiveRex.EventuallyAsync(async () => (text = await rex.CaptureAsync(browser, null, cancellationToken)).Trim().Length > 0);
             blocks = await rex.GetWindowBlocksAsync(LiveRex.Block, cancellationToken);
         }
@@ -104,6 +106,46 @@ public class PluginBlockTests
         await Assert.That(listed).IsNotNull();
         await Assert.That(listed!.Label).IsEqualTo(label);
         await Assert.That(listed.Host).IsNotNull();
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task A_Csv_Opens_In_The_File_Viewer_As_A_Table(bool forceCli, CancellationToken cancellationToken)
+    {
+        // Given
+        await using var rex = await LiveRex.Get<IRexClientFactory>().CreateAsync(forceCli, cancellationToken);
+        if (!await rex.SupportsAsync(RexApiFeature.OpenItems, cancellationToken))
+        {
+            Skip.Test("The Rex server is older than 1.1.0-preview.2 (API revision 64).");
+            return;
+        }
+
+        var folder = Directory.CreateTempSubdirectory("rex-it-open-");
+        var csv = Path.Combine(folder.FullName, "report.csv");
+        await File.WriteAllTextAsync(csv, "name,qty\nalpha,1\nbeta,22\n", cancellationToken);
+
+        // When: the server picks the viewer, which claims every type, as nothing else claims text/csv
+        var opened = await rex.OpenItemsAsync(LiveRex.Block, [csv], new RexOpenOptions(Side: RexSplit.Below), cancellationToken);
+        var text = string.Empty;
+        try
+        {
+            // The viewer draws once something touches it, so press a key that only moves its cursor.
+            await rex.SendInputAsync(opened.BlockId, [new RexInput.Key("down")], cancellationToken);
+            await LiveRex.EventuallyAsync(async () => (text = await rex.CaptureAsync(opened.BlockId, null, cancellationToken)).Contains("alpha", StringComparison.Ordinal));
+        }
+        finally
+        {
+            await rex.CloseBlockAsync(opened.BlockId, CancellationToken.None);
+            await rex.FocusBlockAsync(LiveRex.Block, CancellationToken.None);
+            folder.Delete(recursive: true);
+        }
+
+        // Then
+        await Assert.That(opened.Flavor).IsEqualTo(RexFlavors.FileViewer);
+        await Assert.That(opened.MediaType).IsEqualTo("text/csv");
+        await Assert.That(text).Contains("report.csv");
+        await Assert.That(text).Contains("beta");
     }
 
     private static async Task SkipBefore57Async(IRexClient rex, CancellationToken cancellationToken)

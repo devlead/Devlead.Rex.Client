@@ -26,6 +26,7 @@ public sealed record BlockCreatorListResponse(IReadOnlyList<BlockCreatorListResp
     /// <param name="Ui">The views the block has, such as terminal. Empty for a block without one, such as a tunnel.</param>
     /// <param name="Drag">Whether items can be dragged out of the block.</param>
     /// <param name="Drop">What can be dropped on the block, such as file and directory.</param>
+    /// <param name="Open">The types of file the block opens, for session.open_items. API revision 64.</param>
     public sealed record Flavor(
         [property: JsonPropertyName("flavor")] string FullName,
         string? Name = null,
@@ -34,7 +35,13 @@ public sealed record BlockCreatorListResponse(IReadOnlyList<BlockCreatorListResp
         JsonElement? OptionsSchema = null,
         IReadOnlyList<string>? Ui = null,
         bool? Drag = null,
-        IReadOnlyList<string>? Drop = null);
+        IReadOnlyList<string>? Drop = null,
+        IReadOnlyList<OpenClaim>? Open = null);
+
+    /// <param name="Types">Media types in lower case, such as text/csv, image/* or */*. A folder is inode/directory.</param>
+    /// <param name="Rank">default or fallback; null means default. Read a value you don't know as default.</param>
+    /// <param name="Many">Whether the block takes several items in one request.</param>
+    public sealed record OpenClaim(IReadOnlyList<string>? Types, string? Rank = null, bool? Many = null);
 
     /// <param name="State">starting (calls wait for it) or unavailable (calls fail with block_unavailable).</param>
     /// <param name="Reason">A short stable word, such as plugin_crashed.</param>

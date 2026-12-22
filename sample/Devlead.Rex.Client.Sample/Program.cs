@@ -1,3 +1,4 @@
+using Devlead.Rex.Client.Sample.Commands.Config;
 using Devlead.Rex.Client.Sample.Commands.Events;
 using Devlead.Rex.Client.Sample.Commands.Files;
 using Devlead.Rex.Client.Sample.Commands.Forward;
@@ -53,6 +54,11 @@ public partial class Program
                 .WithExample("layout", "split", "--side", "left", "--ratio", "25", "--flavor", "com.superlogical.fs.browser")
                 .WithExample("layout", "split", "--host", "Rex Angus", "htop");
 
+            layout.AddCommand<OpenCommand>("open")
+                .WithDescription("Opens files or folders in a pane beside this one, in the block the server picks for their type. Needs API revision 64.")
+                .WithExample("layout", "open", "report.csv")
+                .WithExample("layout", "open", "--side", "below", "--with", "com.superlogical.viewer.file", "data.json");
+
             layout.AddCommand<WindowCommand>("window")
                 .WithDescription("Opens a tab with a three-pane layout, then reads it back, relabels, zooms and swaps panes.")
                 .WithExample("layout", "window", "--keep");
@@ -60,6 +66,15 @@ public partial class Program
             layout.AddCommand<ShowCommand>("show")
                 .WithDescription("Shows the layout of the tab this pane is in.")
                 .WithExample("layout", "show");
+        });
+
+        appServiceConfig.AddBranch("config", config =>
+        {
+            config.SetDescription("The server's configuration file, init.lua.");
+
+            config.AddCommand<ReloadCommand>("reload")
+                .WithDescription("Makes the server read init.lua again and restart the block plugins it declares, then lists its problems.")
+                .WithExample("config", "reload");
         });
 
         appServiceConfig.AddBranch("files", files =>

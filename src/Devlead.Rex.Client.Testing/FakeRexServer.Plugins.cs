@@ -14,6 +14,7 @@ public sealed partial class FakeRexServer
         Creator(TerminalCreator, "Terminal", (RexFlavors.Shell, "Shell", true)),
         Creator("com.superlogical.fs", "Files", (RexFlavors.FileBrowser, "File browser", true), (FsBlockOptions.Flavor, "Filesystem", false)),
         Creator(TunnelDialOptions.Creator, "Tunnel", (TunnelDialOptions.Flavor, "Dial tunnel", false), (TunnelListenOptions.Flavor, "Listen tunnel", false)),
+        Viewer(),
     ];
 
     private readonly List<ServerStatusResponse.Plugin> plugins = [];
@@ -47,11 +48,18 @@ public sealed partial class FakeRexServer
     /// <param name="flavor">Its flavor's full name, such as com.example.notes.page.</param>
     /// <param name="title">The flavor's title.</param>
     /// <param name="terminal">Whether its blocks have a terminal, which capture and input reach through block.method.</param>
-    public void AddPlugin(string name, string flavor, string title, bool terminal = true)
+    /// <param name="opens">
+    /// The media types its blocks open with session.open_items, such as text/csv or image/*, at the default rank, so they
+    /// win over the file viewer. Revision 64.
+    /// </param>
+    public void AddPlugin(string name, string flavor, string title, bool terminal = true, IReadOnlyList<string>? opens = null)
     {
         lock (gate)
         {
-            creators.Add(Creator(name, title, (flavor, title, terminal)));
+            var creator = Creator(name, title, (flavor, title, terminal));
+            creators.Add(opens is null
+                ? creator
+                : creator with { Flavors = [creator.Flavors![0] with { Open = [new(opens)] }] });
             plugins.Add(new(name, Pid: 5000 + plugins.Count, Version: "1.0.0"));
         }
     }
@@ -88,7 +96,7 @@ public sealed partial class FakeRexServer
     private JsonElement? BlockCreatorList()
     {
         RequireRevision(BlockCreatorListRequest.MethodName, RexApiFeature.BlockTypes.Revision);
-        return Write(new BlockCreatorListResponse([.. creators]), RexJsonContext.Default.BlockCreatorListResponse);
+        return Write(new BlockCreatorListResponse(ListedCreators()), RexJsonContext.Default.BlockCreatorListResponse);
     }
 
     private JsonElement? PluginRestart(PluginRestartRequest request)

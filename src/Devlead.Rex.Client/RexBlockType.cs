@@ -21,6 +21,12 @@ public sealed record RexBlockType(
     bool HasTerminal,
     JsonElement? OptionsSchema)
 {
+    /// <summary>
+    /// The types of file it opens with <see cref="IRexClient.OpenItemsAsync"/>; empty if it opens none, and on servers
+    /// before Rex 1.1.0-preview.2.
+    /// </summary>
+    public IReadOnlyList<RexOpenClaim> Opens { get; init; } = [];
+
     internal static IReadOnlyList<RexBlockType> From(Api.Protocol.BlockCreatorListResponse response)
         => [.. (response.Creators ?? []).SelectMany(creator => (creator.Flavors ?? []).Select(flavor => new RexBlockType(
             flavor.FullName,
@@ -30,5 +36,11 @@ public sealed record RexBlockType(
             creator.Availability is null,
             creator.Availability?.Reason,
             flavor.Ui?.Contains("terminal", StringComparer.Ordinal) ?? false,
-            flavor.OptionsSchema)))];
+            flavor.OptionsSchema)
+        {
+            Opens = [.. (flavor.Open ?? []).Select(claim => new RexOpenClaim(
+                claim.Types ?? [],
+                string.Equals(claim.Rank, "fallback", StringComparison.Ordinal),
+                claim.Many ?? false))],
+        }))];
 }
