@@ -32,9 +32,12 @@ public sealed record RexApiFeature(string Name, int Revision)
     /// <summary>Restarting a block plugin, with <see cref="IRexClient.RestartPluginAsync"/>.</summary>
     public static RexApiFeature PluginRestart { get; } = new("Restarting a block plugin", 57);
 
+    /// <summary>Opening files and folders in the block that suits them, with <see cref="IRexClient.OpenItemsAsync"/>.</summary>
+    public static RexApiFeature OpenItems { get; } = new("Opening files in a block", 64);
+
     /// <summary>Every feature, oldest first.</summary>
     public static IReadOnlyList<RexApiFeature> All { get; } =
-        [TerminalInput, TerminalCaptureArea, PluginTerminals, RemoteBlocks, BlockTypes, PluginRestart];
+        [TerminalInput, TerminalCaptureArea, PluginTerminals, RemoteBlocks, BlockTypes, PluginRestart, OpenItems];
 
     public override string ToString() => $"{Name} (API revision {Revision})";
 }

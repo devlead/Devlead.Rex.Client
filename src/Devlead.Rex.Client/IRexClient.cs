@@ -135,6 +135,32 @@ public interface IRexClient : IAsyncDisposable
     Task RestartPluginAsync(string name, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Opens files or folders in a new block beside <paramref name="openerBlock"/>, as Enter in the file browser does.
+    /// The server picks the block by the first item's type, as the open.handlers setting in init.lua says, unless
+    /// <see cref="RexOpenOptions.With"/> names one; <see cref="RexBlockType.Opens"/> lists what each block type takes.
+    /// The new block gets focus. Needs <see cref="Api.RexApiFeature.OpenItems"/>.
+    /// </summary>
+    /// <param name="openerBlock">The block whose pane is split for the new block.</param>
+    /// <param name="paths">The files or folders, on the server's machine. Relative paths are made absolute here.</param>
+    /// <param name="options">Which item comes first, which flavor opens them, and on which side; null for the defaults.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="ArgumentException">No paths, an index outside them, or a side other than right or below.</exception>
+    /// <exception cref="Api.RexUnsupportedException">The server is older than Rex 1.1.0-preview.2.</exception>
+    Task<RexOpenResult> OpenItemsAsync(
+        string openerBlock,
+        IReadOnlyList<string> paths,
+        RexOpenOptions? options,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Makes the server read its configuration file, usually init.lua, again, as rex config reload does, and restart the
+    /// block plugins it declares, Lua blocks included. A mistake in the file doesn't fail the call: the server keeps what
+    /// last loaded, and <see cref="RexConfigReload.Diagnostics"/> says what is wrong. Only works on the server's own
+    /// machine. Every revision supports it.
+    /// </summary>
+    Task<RexConfigReload> ReloadConfigAsync(CancellationToken cancellationToken);
+
+    /// <summary>
     /// The Rex API revision this client's calls use: the one its connection settled on, or the server's for the CLI.
     /// Compare it with <see cref="Api.RexApiFeature.Revision"/>, or use <see cref="SupportsAsync"/>.
     /// </summary>

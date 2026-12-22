@@ -41,6 +41,23 @@
       HasTerminal: false
     },
     {
+      Flavor: com.superlogical.viewer.file,
+      Title: File viewer,
+      Description: A File viewer.,
+      Creator: com.superlogical.viewer,
+      Available: true,
+      HasTerminal: true,
+      Opens: [
+        {
+          Types: [
+            */*
+          ],
+          Fallback: true,
+          Many: true
+        }
+      ]
+    },
+    {
       Flavor: com.example.notes.page,
       Title: Notes,
       Description: A Notes.,

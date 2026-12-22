@@ -2,7 +2,7 @@
   Revision: Negotiate,
   ServerApiRevision: 31,
   HelloRevisions: [
-    57
+    64
   ],
   Features: [
     {
@@ -33,6 +33,11 @@
     {
       Name: Restarting a block plugin,
       Revision: 57,
+      Supported: false
+    },
+    {
+      Name: Opening files in a block,
+      Revision: 64,
       Supported: false
     }
   ]

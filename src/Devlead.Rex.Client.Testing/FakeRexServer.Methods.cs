@@ -71,6 +71,8 @@ public sealed partial class FakeRexServer
                     MoveBlockRequest.MethodName => MoveBlock(Read(payload, RexJsonContext.Default.MoveBlockRequest)),
                     BlockCreatorListRequest.MethodName => BlockCreatorList(),
                     PluginRestartRequest.MethodName => PluginRestart(Read(payload, RexJsonContext.Default.PluginRestartRequest)),
+                    OpenItemsRequest.MethodName => OpenItems(Read(payload, RexJsonContext.Default.OpenItemsRequest)),
+                    ConfigReloadRequest.MethodName => ConfigReload(),
                     _ => throw new FakeRexException("unknown_method", 404, $"Unknown method {method}"),
                 };
 

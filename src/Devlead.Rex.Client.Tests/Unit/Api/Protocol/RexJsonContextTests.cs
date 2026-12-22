@@ -156,4 +156,30 @@ public class RexJsonContextTests
         // Then
         await Verify(new { api, cli, plugins });
     }
+
+    [Test]
+    public async Task Open_Items_Block_Types_And_Config_Reload_Read_The_Preview_2_Shapes()
+    {
+        // Given, trimmed from Rex 1.1.0-preview.2 (revision 64): rex block types --json, session.open_items and server.config_reload
+        const string Types = """
+            {"creators":[{"name":"com.superlogical.viewer","title":"Viewer","description":"Shows files.","host_id":"host-1",
+              "flavors":[{"name":"file","flavor":"com.superlogical.viewer.file","title":"File viewer","description":"Shows a file.",
+                "options_schema":{"type":"object","properties":{"path":{"type":"string"}},"additionalProperties":false},
+                "ui":["terminal"],"drop":["file","directory","text/plain"],"open":[{"types":["*/*"],"rank":"fallback","many":true}]}]},
+             {"name":"tables","flavors":[{"flavor":"com.example.tables.grid","open":[{"types":["text/csv","text/tab-separated-values"]},{"types":["future/x"],"rank":"someday"}]}]}]}
+            """;
+        const string Opened = """{"block_id":"block:01a29c8d-5501-784d-9f0a-68e69c10d74c","flavor":"com.superlogical.viewer.file","mime":"text/csv","revision":2}""";
+        const string Reloaded = """{"generation":3,"diagnostics":[{"severity":"error","source":"init.lua:2","message":"parse error near 'is'"}]}""";
+
+        // When
+        var types = RexBlockType.From(JsonSerializer.Deserialize(Types, RexJsonContext.Default.BlockCreatorListResponse)!);
+        var opened = JsonSerializer.Deserialize(Opened, RexJsonContext.Default.OpenItemsResponse);
+        var reloaded = RexConfigReload.From(JsonSerializer.Deserialize(Reloaded, RexJsonContext.Default.ConfigReloadResponse)!);
+        var request = JsonSerializer.Serialize(
+            new OpenItemsRequest(null, [new(OpenItemsRequest.File, "/data/report.csv")], Opener: "block:1", Direction: "vertical"),
+            RexJsonContext.Default.OpenItemsRequest);
+
+        // Then
+        await Verify(new { types, opened, reloaded, reloaded.HasErrors, request });
+    }
 }

@@ -53,6 +53,20 @@ public abstract record RexLayout
                 workingDirectory is null
                     ? null
                     : JsonSerializer.SerializeToElement(new FsBlockOptions(workingDirectory), RexJsonContext.Default.FsBlockOptions));
+
+        /// <summary>A <see cref="RexFlavors.FileViewer"/> block. Rex 1.1.0-preview.2 and later.</summary>
+        /// <param name="path">
+        /// The file or folder it shows: an absolute path, or one starting with ~ for the home directory. Null leaves it
+        /// empty until a file is dropped on it.
+        /// </param>
+        /// <param name="label">The title Rex shows.</param>
+        public static Block FileViewer(string? path, string label = "File")
+            => new(
+                RexFlavors.FileViewer,
+                label,
+                path is null
+                    ? null
+                    : JsonSerializer.SerializeToElement(new FileViewerOptions(path), RexJsonContext.Default.FileViewerOptions));
     }
 
     /// <summary>Two layouts beside each other.</summary>
