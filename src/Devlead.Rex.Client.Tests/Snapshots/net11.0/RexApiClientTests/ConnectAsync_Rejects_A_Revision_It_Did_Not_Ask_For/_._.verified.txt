@@ -1,4 +1,4 @@
 ﻿{
   Type: RexProtocolException,
-  Message: The Rex server answered with API revision 58, but this client is set to Negotiate, which accepts revisions 31 to 57. The server answered with a newer revision than the client asked for, which a Rex server shouldn't do.
+  Message: The Rex server answered with API revision 65, but this client is set to Negotiate, which accepts revisions 31 to 64. The server answered with a newer revision than the client asked for, which a Rex server shouldn't do.
 }

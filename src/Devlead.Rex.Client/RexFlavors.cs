@@ -16,4 +16,11 @@ public static class RexFlavors
     /// 1.1.0-preview.1 and later.
     /// </summary>
     public const string FileBrowser = "com.superlogical.fs.browser";
+
+    /// <summary>
+    /// A file viewer, like Quick Look in a terminal: text, hex, CSV and TSV as tables, JSON indented and colored, and
+    /// pictures, and what is inside zip and tar files and folders. Its one option, path, is the file it shows. It opens
+    /// any file with <see cref="IRexClient.OpenItemsAsync"/>. Rex 1.1.0-preview.2 and later.
+    /// </summary>
+    public const string FileViewer = "com.superlogical.viewer.file";
 }

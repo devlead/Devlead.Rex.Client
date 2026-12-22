@@ -8,6 +8,21 @@ public sealed partial class RexCliClient
     public async Task SetBlockLabelAsync(string blockId, string label, CancellationToken cancellationToken)
         => await CallApiAsync(blockId, new SetBlockLabelRequest(null, blockId, label), cancellationToken);
 
+    /// <remarks>rex has no command for it, so it goes through rex api call, which waits for the block.</remarks>
+    public async Task<RexOpenResult> OpenItemsAsync(
+        string openerBlock,
+        IReadOnlyList<string> paths,
+        RexOpenOptions? options,
+        CancellationToken cancellationToken)
+    {
+        var request = OpenItemsRequest.From(null, openerBlock, paths, options);
+        RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.OpenItems, await GetApiRevisionAsync(cancellationToken));
+        var opened = await CallApiJsonAsync(openerBlock, request, cancellationToken);
+        return opened.BlockId is { } blockId
+            ? new(blockId, opened.Flavor, opened.Mime)
+            : throw new RexCliException(["api", "call", OpenItemsRequest.MethodName], 0, "returned no block id");
+    }
+
     /// <remarks>
     /// Without a host it opens the block as a one-block layout, as <see cref="SplitAsync(string, RexSplit, double, RexLayout, bool, CancellationToken)"/>
     /// does. With one it runs rex block new --host, which prints the new block's ID.

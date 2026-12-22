@@ -3,7 +3,7 @@ namespace Devlead.Rex.Client.Testing;
 public sealed partial class FakeRexServer
 {
     /// <summary>The Rex version server.version and rex server status report.</summary>
-    public string RexVersion { get; set; } = "1.1.0-preview.1";
+    public string RexVersion { get; set; } = "1.1.0-preview.2";
 
     /// <summary>What server.status reports: <see cref="ApiRevision"/>, and the sessions session.list lists.</summary>
     public ServerStatusResponse Status()

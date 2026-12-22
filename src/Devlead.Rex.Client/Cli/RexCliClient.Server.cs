@@ -29,6 +29,14 @@ public sealed partial class RexCliClient
             cancellationToken);
     }
 
+    /// <remarks>
+    /// Through rex api call rather than rex config reload --json, which exits with an error when the file has one and
+    /// would hide the diagnostics.
+    /// </remarks>
+    public async Task<RexConfigReload> ReloadConfigAsync(CancellationToken cancellationToken)
+        => RexConfigReload.From(await RunJsonAsync(
+            ["api", "call", ConfigReloadRequest.MethodName, "{}"], RexJsonContext.Default.ConfigReloadResponse, cancellationToken));
+
     private async Task<ServerStatusResponse> GetStatusAsync(CancellationToken cancellationToken)
     {
         var status = await RunJsonAsync(["server", "status", "--json"], RexJsonContext.Default.ServerStatusResponse, cancellationToken);

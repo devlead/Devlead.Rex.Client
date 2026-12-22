@@ -20,8 +20,8 @@ public closed record RexApiRevision
     /// <summary>The oldest revision this library speaks: Rex 1.0.1.</summary>
     public const int Oldest = 31;
 
-    /// <summary>The newest revision this library speaks: Rex 1.1.0-preview.1.</summary>
-    public const int Latest = 57;
+    /// <summary>The newest revision this library speaks: Rex 1.1.0-preview.2.</summary>
+    public const int Latest = 64;
 
     /// <summary>What clients use unless told otherwise: <see cref="Negotiate"/>.</summary>
     public static RexApiRevision Default { get; } = new Negotiate();

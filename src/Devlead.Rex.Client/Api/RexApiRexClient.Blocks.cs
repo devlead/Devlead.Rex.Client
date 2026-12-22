@@ -51,6 +51,23 @@ public sealed partial class RexApiRexClient
         return blockId;
     }
 
+    public async Task<RexOpenResult> OpenItemsAsync(
+        string openerBlock,
+        IReadOnlyList<string> paths,
+        RexOpenOptions? options,
+        CancellationToken cancellationToken)
+    {
+        var request = OpenItemsRequest.From(null, openerBlock, paths, options);
+        RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.OpenItems, api.ServerApiRevision, api.Revision);
+        var session = await GetSessionAsync(openerBlock, cancellationToken);
+        var opened = await api.CallAsync(request with { SessionId = session }, cancellationToken);
+        var blockId = opened.BlockId ?? throw new RexProtocolException($"{OpenItemsRequest.MethodName} returned no block id.");
+
+        // As with a split, the Rex app sizes the block only once nobody owns it.
+        await DisownAsync(session, [blockId], cancellationToken);
+        return new(blockId, opened.Flavor, opened.Mime);
+    }
+
     public async Task<IReadOnlyList<RexBlock>> GetWindowBlocksAsync(string blockId, CancellationToken cancellationToken)
         => (await GetWindowLayoutAsync(blockId, cancellationToken))?.Blocks ?? [];
 

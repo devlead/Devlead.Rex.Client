@@ -1,0 +1,69 @@
+﻿{
+  types: [
+    {
+      Flavor: com.superlogical.viewer.file,
+      Title: File viewer,
+      Description: Shows a file.,
+      Creator: com.superlogical.viewer,
+      Available: true,
+      HasTerminal: true,
+      OptionsSchema: {
+        ValueKind: Object
+      },
+      Opens: [
+        {
+          Types: [
+            */*
+          ],
+          Fallback: true,
+          Many: true
+        }
+      ]
+    },
+    {
+      Flavor: com.example.tables.grid,
+      Title: com.example.tables.grid,
+      Description: ,
+      Creator: tables,
+      Available: true,
+      HasTerminal: false,
+      Opens: [
+        {
+          Types: [
+            text/csv,
+            text/tab-separated-values
+          ],
+          Fallback: false,
+          Many: false
+        },
+        {
+          Types: [
+            future/x
+          ],
+          Fallback: false,
+          Many: false
+        }
+      ]
+    }
+  ],
+  opened: {
+    BlockId: block:01a29c8d-5501-784d-9f0a-68e69c10d74c,
+    Flavor: com.superlogical.viewer.file,
+    Mime: text/csv,
+    Revision: 2
+  },
+  reloaded: {
+    Generation: 3,
+    Diagnostics: [
+      {
+        Severity: error,
+        Message: parse error near 'is',
+        Source: init.lua:2,
+        IsError: true
+      }
+    ],
+    HasErrors: true
+  },
+  HasErrors: true,
+  request: {"items":[{"kind":"file","path":"/data/report.csv"}],"opener":"block:1","direction":"vertical"}
+}

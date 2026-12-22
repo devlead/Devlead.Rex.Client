@@ -24,4 +24,7 @@ public sealed partial class RexApiRexClient
         RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.PluginRestart, api.ServerApiRevision, api.Revision);
         await api.CallAsync(new PluginRestartRequest(name), cancellationToken);
     }
+
+    public async Task<RexConfigReload> ReloadConfigAsync(CancellationToken cancellationToken)
+        => RexConfigReload.From(await api.CallAsync(new ConfigReloadRequest(), cancellationToken));
 }

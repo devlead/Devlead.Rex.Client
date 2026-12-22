@@ -146,6 +146,22 @@ public sealed class FakeRexClient(FakeRexServer server, RexApiRevision? revision
         return RexBlockType.From(Call(new BlockCreatorListRequest()));
     }
 
+    public async Task<RexOpenResult> OpenItemsAsync(
+        string openerBlock,
+        IReadOnlyList<string> paths,
+        RexOpenOptions? options,
+        CancellationToken cancellationToken)
+    {
+        var request = OpenItemsRequest.From(server.SessionId, openerBlock, paths, options);
+        RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.OpenItems, await GetApiRevisionAsync(cancellationToken), revision);
+        var opened = Call(request);
+        Call(new DisownBlockRequest(server.SessionId, [opened.BlockId!]));
+        return new(opened.BlockId!, opened.Flavor, opened.Mime);
+    }
+
+    public Task<RexConfigReload> ReloadConfigAsync(CancellationToken cancellationToken)
+        => Task.FromResult(RexConfigReload.From(Call(new ConfigReloadRequest())));
+
     public async Task RestartPluginAsync(string name, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
