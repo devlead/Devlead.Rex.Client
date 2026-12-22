@@ -111,6 +111,77 @@ Task("AOT-Check")
         }
     );
 
+// Local only, not part of the default chain: builds container/Containerfile, an isolated .NET SDK with a Rex server,
+// with wslc, podman or docker (--container-engine picks one; otherwise the first found), runs it with its plain HTTP
+// port published to the loopback only, and runs the live tests against it. --rex-channel picks the Rex channel.
+Task("Container-Test")
+    .IsDependentOn("Integration-Test")
+    .Does<BuildData>(
+        static (context, data) =>
+        {
+            var engine = ContainerEngine.Resolve(context, context.Argument<string?>("container-engine", null));
+            var image = "rex-dotnet:test";
+            var name = $"rex-dotnet-test-{Guid.NewGuid():N}"[..24];
+            var port = ContainerEngine.FreeLoopbackPort();
+            var containerPath = context.MakeAbsolute(context.Directory("./container"));
+
+            context.Information("Container-Test: building {0} with {1} ({2})", image, engine.Name, engine.Executable);
+            engine.Invoke(
+                TimeSpan.FromMinutes(20),
+                "build",
+                "-t", image,
+                "-f", containerPath.CombineWithFilePath("Containerfile").FullPath,
+                "--build-arg", $"REX_CHANNEL={context.Argument("rex-channel", "preview")}",
+                containerPath.FullPath);
+
+            try
+            {
+                engine.Invoke(TimeSpan.FromMinutes(2), "run", "-d", "--rm", "--name", name, "-p", $"127.0.0.1:{port}:7297", image);
+
+                var deadline = DateTime.UtcNow.AddMinutes(1);
+                string? block = null;
+                while (block is null)
+                {
+                    if (engine.Run(TimeSpan.FromSeconds(20), "exec", name, "cat", "/var/lib/rex/block") is (0, var output)
+                        && output.StartsWith("block:", StringComparison.Ordinal))
+                    {
+                        block = output;
+                    }
+                    else if (DateTime.UtcNow > deadline)
+                    {
+                        throw new InvalidOperationException(
+                            $"The container's Rex server wasn't ready within a minute:\n{engine.Run(TimeSpan.FromSeconds(20), "logs", name).Output}");
+                    }
+                    else
+                    {
+                        System.Threading.Thread.Sleep(500);
+                    }
+                }
+
+                var server = $"http://127.0.0.1:{port}";
+                context.Information("Container-Test: REX_SERVER={0} REX_BLOCK={1}", server, block);
+                context.DotNetTest(
+                    data.IntegrationTestTestsPath.CombineWithFilePath("Devlead.Rex.Client.IntegrationTests.csproj").FullPath,
+                    new DotNetTestSettings {
+                        MSBuildSettings = data.IntegrationTestMSBuildSettings(),
+                        PathType = DotNetTestPathType.Project,
+                        EnvironmentVariables = new Dictionary<string, string?> {
+                            ["REX_SERVER"] = server,
+                            ["REX_BLOCK"] = block,
+                            ["REX_TEST_ISOLATED"] = "1",
+                        }
+                    }
+                );
+            }
+            finally
+            {
+                // run --rm removes it once stopped; remove covers an engine that kept it.
+                engine.Run(TimeSpan.FromMinutes(1), "stop", name);
+                engine.Run(TimeSpan.FromMinutes(1), engine.RemoveCommand, "-f", "-v", name);
+            }
+        }
+    );
+
 Task("NuGet-Login")
     .WithCriteria<BuildData>(static (_, data) => data.ShouldLoginNuGet())
     .Does<BuildData>(static async (context, data) =>

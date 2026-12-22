@@ -5,7 +5,7 @@
   unix:///run/user/1000/rex/server.sock => Unix socket: unix:///run/user/1000/rex/server.sock,
   unix://relative/server.sock => not an endpoint,
   /run/user/1000/rex/server.sock => Unix socket: unix:///run/user/1000/rex/server.sock,
-  http://localhost:7000 => not an endpoint,
+  http://localhost:7000 => HTTP: http://localhost:7000,
    => not an endpoint,
   null => not an endpoint
 ]

@@ -11,6 +11,15 @@ public static class LiveRex
         .AddRexClient(appName: "rexclient-it")
         .BuildServiceProvider());
 
+    /// <summary>
+    /// Set to 1 when the server runs apart from this machine, such as in a container: it can't see this machine's files
+    /// or loopback ports, and runs Linux or macOS whatever this machine runs.
+    /// </summary>
+    public const string IsolatedVariable = "REX_TEST_ISOLATED";
+
+    /// <summary>Whether <see cref="IsolatedVariable"/> says the server runs apart from this machine.</summary>
+    public static bool Isolated => Environment.GetEnvironmentVariable(IsolatedVariable) == "1";
+
     /// <summary>This terminal's pane.</summary>
     public static string Block => RexEnvironment.FromProcess().Block
         ?? throw new InvalidOperationException($"{RexEnvironment.BlockVariable} isn't set.");

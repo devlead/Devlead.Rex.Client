@@ -7,8 +7,9 @@ public class LayoutTests
     // Panes that print and stay open, with a program every machine running these tests has.
     private static readonly RexTerminalOptions KeepOpen = new() { KeepOpen = true };
 
-    // A pane closes when its command ends, and this split has no keep-open option, so it runs a shell that waits for input.
-    private static readonly string[] WaitingShell = OperatingSystem.IsWindows() ? ["cmd", "/k"] : ["sh"];
+    // A pane closes when its command ends, and this split has no keep-open option, so it runs a shell that waits for input:
+    // one the server's machine has, which for an isolated server is Linux or macOS whatever this machine runs.
+    private static readonly string[] WaitingShell = OperatingSystem.IsWindows() && !LiveRex.Isolated ? ["cmd", "/k"] : ["sh"];
 
     [Test]
     [Arguments(false)]
