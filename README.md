@@ -5,7 +5,7 @@
 
 A .NET client for [Rex](https://superlogical.com/): open panes, tabs and layouts, run blocks of any flavor on this host or another, open files in the block that suits them, copy files, forward ports, follow events and report program status, from a program running in a Rex terminal.
 
-The client talks to the Rex server's API over the pipe or socket in `REX_SERVER`, and falls back to the `rex` CLI when the API can't be reached.
+The client talks to the Rex server's API over the pipe or socket in `REX_SERVER`, and falls back to the `rex` CLI when the API can't be reached. It also connects to another host over HTTPS, and over plain HTTP to a server on this machine's loopback, such as `http://127.0.0.1:7297` for a [container](container/README.md). A plain HTTP server lets every caller in, so the client takes `http://` only for `127.0.0.1`, `::1` or `localhost` and leaves any other `http://` address to the `rex` CLI.
 
 ## Installation
 
@@ -267,6 +267,12 @@ dotnet cake.cs
 ```
 
 This builds, tests, packs, and runs the sample against the packages. In a Rex terminal it also runs the live tests in `src/Devlead.Rex.Client.IntegrationTests` against the terminal's own Rex server.
+
+```
+dotnet cake.cs --target=Container-Test
+```
+
+This runs the live tests against a fresh Rex server in an isolated .NET SDK container, built from [container/Containerfile](container/README.md) with wslc, podman or docker, whichever it finds first. `--container-engine=podman` picks one, and `--rex-channel=stable` picks the Rex release. The tests that hand the server this machine's files or ports skip, as `REX_TEST_ISOLATED=1` tells them the server can't see them. CI runs it with docker on ubuntu-latest for pull requests and develop.
 
 ## License
 

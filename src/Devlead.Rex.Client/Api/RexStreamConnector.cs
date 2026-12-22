@@ -6,7 +6,8 @@ using System.Security.Principal;
 namespace Devlead.Rex.Client.Api;
 
 /// <summary>
-/// Connects to a Rex server's named pipe on Windows, its Unix socket elsewhere, or another host over HTTPS.
+/// Connects to a Rex server's named pipe on Windows, its Unix socket elsewhere, another host over HTTPS, or a server on
+/// the loopback over plain HTTP.
 /// </summary>
 public sealed class RexStreamConnector : IRexStreamConnector
 {
@@ -21,27 +22,35 @@ public sealed class RexStreamConnector : IRexStreamConnector
             RexEndpoint.NamedPipe pipe when OperatingSystem.IsWindows() => await ConnectPipeAsync(pipe, cancellationToken),
             RexEndpoint.NamedPipe => throw new RexProtocolException($"Rex named pipes need Windows: {endpoint}"),
             RexEndpoint.UnixSocket socket => await ConnectSocketAsync(socket, cancellationToken),
-            RexEndpoint.Https https => await ConnectHttpsAsync(https, cancellationToken),
+            RexEndpoint.Https https => await ConnectTcpAsync(https.Host, https.Port, HttpsConnectTimeout, https.Host, cancellationToken),
+            RexEndpoint.Http http => await ConnectTcpAsync(http.Host, http.Port, ConnectTimeout, tlsHost: null, cancellationToken),
         };
 
-    private static async Task<Stream> ConnectHttpsAsync(RexEndpoint.Https endpoint, CancellationToken cancellationToken)
+    // tlsHost is the name to check the server's certificate against, or null for plain HTTP.
+    private static async Task<Stream> ConnectTcpAsync(
+        string host, int port, TimeSpan connectTimeout, string? tlsHost, CancellationToken cancellationToken)
     {
-        // A host on Tailscale has a public certificate for its name, so the default validation applies.
         var tcp = new TcpClient { NoDelay = true };
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(HttpsConnectTimeout);
+            timeout.CancelAfter(connectTimeout);
             try
             {
-                await tcp.ConnectAsync(endpoint.Host, endpoint.Port, timeout.Token);
+                await tcp.ConnectAsync(host, port, timeout.Token);
+                if (tlsHost is null)
+                {
+                    return tcp.GetStream();
+                }
+
+                // A host on Tailscale has a public certificate for its name, so the default validation applies.
                 var tls = new SslStream(tcp.GetStream(), leaveInnerStreamOpen: false);
-                await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = endpoint.Host }, timeout.Token);
+                await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = tlsHost }, timeout.Token);
                 return tls;
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
-                throw new TimeoutException($"No answer within {HttpsConnectTimeout.TotalSeconds:0} seconds.");
+                throw new TimeoutException($"No answer within {connectTimeout.TotalSeconds:0} seconds.");
             }
         }
         catch

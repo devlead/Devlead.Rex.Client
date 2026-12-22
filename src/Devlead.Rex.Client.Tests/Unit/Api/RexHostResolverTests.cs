@@ -69,6 +69,22 @@ public class RexHostResolverTests
     }
 
     [Test]
+    [Arguments("https://rex-dotnet.example.ts.net")]
+    [Arguments("http://127.0.0.1:17297")]
+    public async Task ResolveAsync_Takes_The_Server_Rex_Server_Names_Whatever_Its_Transport(string server)
+    {
+        // Given: REX_SERVER pointed at a server elsewhere, as outside a Rex terminal
+        var resolver = ServiceProviderFixture.GetRequiredService<RexHostResolver>(
+            services => services.AddSingleton(new RexEnvironment("block:1", server)));
+
+        // When
+        var endpoint = await resolver.ResolveAsync(null, CancellationToken.None);
+
+        // Then
+        await Assert.That(endpoint.ToString()).IsEqualTo(server);
+    }
+
+    [Test]
     public async Task ResolveAsync_Fails_Without_A_Local_Server()
     {
         // Given

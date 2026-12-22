@@ -4,6 +4,7 @@ using System.Net.Sockets;
 namespace Devlead.Rex.Client.IntegrationTests;
 
 [RequiresRex]
+[SharesMachineWithRex]
 public class ForwardingTests
 {
     [Test]

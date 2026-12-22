@@ -28,12 +28,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install .NET SDK 10.0.x
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: |
-            10.0.x
-
       - name: Install .NET SDK
         uses: actions/setup-dotnet@v6
         with:
@@ -53,3 +47,38 @@ jobs:
         with:
           file-path: cake.cs
           target: GitHub-Actions
+
+  container-test:
+    name: Container test
+    # The live tests against a Rex server in container/Containerfile, alongside the build. It publishes nothing.
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Get the sources
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # The tests that go through the rex CLI run it here, against the container's published port.
+      - name: Install the rex CLI
+        run: |
+          curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --user --channel preview
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/rex" version
+
+      # The runner has podman too, which the task would pick before docker.
+      - name: Run Cake script
+        uses: cake-build/cake-action@v4
+        with:
+          file-path: cake.cs
+          target: Container-Test
+          arguments: |
+            container-engine: docker
