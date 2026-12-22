@@ -56,6 +56,19 @@ TS_AUTHKEY=tskey-auth-… podman run -d --name rex-dotnet-ts \
 
 The engine still records the key in the container's configuration, where `podman inspect` shows it. The login is kept in the state volume, so once the device has joined, remove the container and run it again with the same volume and without `TS_AUTHKEY`. It rejoins from the saved login, and the key is no longer recorded anywhere.
 
+With podman, a secret keeps the key out of the container's configuration from the start. In PowerShell, which doesn't echo the key:
+
+```powershell
+Read-Host -AsSecureString "Tailscale auth key" |
+  ConvertFrom-SecureString -AsPlainText |
+  podman secret create rex-tskey -
+podman run -d --name rex-dotnet-ts --secret rex-tskey,type=env,target=TS_AUTHKEY `
+  -e REX_MODE=tailscale -e REX_TAILSCALE_ALLOW_MEMBERS=1 `
+  -v rex-dotnet-ts-state:/var/lib/rex rex-dotnet
+```
+
+Once the device has joined, `podman secret rm rex-tskey`.
+
 The device gets the key's tag, so it belongs to no user. `REX_TAILSCALE_ALLOW_MEMBERS=1` lets in the tailnet members your access controls allow, and the server knows each caller by their tailnet identity. Leave `REX_TAILSCALE_TAG` unset with a tagged key: a node may only ask for tags its key carries, so asking for another stops it with "requested tags … are invalid or not permitted". Use `REX_TAILSCALE_TAG` only with an untagged key whose user owns the tag.
 
 A tagged device's node key doesn't expire, so remove the device in the admin console when you're done with it.
