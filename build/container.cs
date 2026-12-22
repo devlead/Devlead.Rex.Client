@@ -5,7 +5,7 @@
 /// <summary>
 /// The container engine on this machine, wslc, podman or docker, for the commands all three share.
 /// </summary>
-public sealed record ContainerEngine(string Name, FilePath Executable)
+public sealed record ContainerEngine(ICakeContext Context, string Name, FilePath Executable)
 {
     private static readonly string[] Candidates = ["wslc.exe", "podman", "podman.exe", "docker", "docker.exe"];
 
@@ -30,7 +30,7 @@ public sealed record ContainerEngine(string Name, FilePath Executable)
             var other => throw new InvalidOperationException($"{other} isn't a container engine this build knows: use wslc, podman or docker."),
         };
 
-        return new ContainerEngine(engine, executable);
+        return new ContainerEngine(context, engine, executable);
     }
 
     /// <summary>wslc names it remove; podman and docker name it rm.</summary>
@@ -39,33 +39,35 @@ public sealed record ContainerEngine(string Name, FilePath Executable)
     /// <summary>Runs the engine with standard input closed, and returns its exit code and output.</summary>
     public (int ExitCode, string Output) Run(TimeSpan timeout, params string[] args)
     {
-        var start = new System.Diagnostics.ProcessStartInfo(Executable.FullPath)
-        {
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-        };
+        var arguments = new ProcessArgumentBuilder();
         foreach (var arg in args)
         {
-            start.ArgumentList.Add(arg);
+            arguments.AppendQuoted(arg);
         }
+
+        var settings = new CommandSettings
+        {
+            ToolName = Name,
+            ToolExecutableNames = [Executable.GetFilename().FullPath],
+            ToolPath = Executable,
+            ToolTimeout = timeout,
+            HandleExitCode = _ => true,
+            // wslc exec waits on an inherited console's input: give it an empty one.
+            SetupProcessSettings = process => process.StandardInput = string.Empty,
+        };
 
         // Paths such as /var/lib/rex are the container's: keep Git for Windows' shell from rewriting them.
-        start.Environment["MSYS_NO_PATHCONV"] = "1";
+        settings.EnvironmentVariables["MSYS_NO_PATHCONV"] = "1";
 
-        using var process = System.Diagnostics.Process.Start(start)
-            ?? throw new InvalidOperationException($"{Name} didn't start.");
-        process.StandardInput.Close();
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        if (!process.WaitForExit(timeout))
+        try
         {
-            process.Kill(entireProcessTree: true);
+            var exitCode = Context.Command(settings, out var output, out var error, arguments);
+            return (exitCode, (output + "\n" + error).Trim());
+        }
+        catch (TimeoutException)
+        {
             return (-1, $"{Name} {string.Join(' ', args)} didn't finish within {timeout.TotalSeconds:0} seconds.");
         }
-
-        return (process.ExitCode, (output.Result + error.Result).Trim());
     }
 
     /// <summary>Like <see cref="Run"/>, but throws unless the engine succeeds.</summary>
