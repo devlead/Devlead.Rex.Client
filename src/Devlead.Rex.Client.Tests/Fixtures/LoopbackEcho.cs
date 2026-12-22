@@ -40,11 +40,44 @@ public sealed class LoopbackEcho : IAsyncDisposable
     }
 
     /// <summary>Connects to a loopback port and makes an exchange.</summary>
-    public static async Task<string> ExchangeAsync(int port, string line = "ping\n")
+    public static Task<string> ExchangeAsync(int port, string line = "ping\n")
+        => ExchangeAsync(
+            async () =>
+            {
+                var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+                try
+                {
+                    await socket.ConnectAsync(new IPEndPoint(IPAddress.Loopback, port));
+                    return socket;
+                }
+                catch
+                {
+                    socket.Dispose();
+                    throw;
+                }
+            },
+            line);
+
+    /// <summary>
+    /// Connects with <paramref name="connect"/> and makes an exchange. A reset reads as "reset" even when it comes
+    /// before the connect has finished, as it can on Linux when the other end resets the connection right away.
+    /// </summary>
+    public static async Task<string> ExchangeAsync(Func<Task<Socket>> connect, string line = "ping\n")
     {
-        using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-        await socket.ConnectAsync(new IPEndPoint(IPAddress.Loopback, port));
-        return await ExchangeAsync(socket, line);
+        Socket socket;
+        try
+        {
+            socket = await connect();
+        }
+        catch (SocketException ex) when (ex.SocketErrorCode is SocketError.ConnectionReset)
+        {
+            return "reset";
+        }
+
+        using (socket)
+        {
+            return await ExchangeAsync(socket, line);
+        }
     }
 
     /// <summary>

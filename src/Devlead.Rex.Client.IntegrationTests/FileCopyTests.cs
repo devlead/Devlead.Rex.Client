@@ -1,6 +1,7 @@
 namespace Devlead.Rex.Client.IntegrationTests;
 
 [RequiresRex]
+[SharesMachineWithRex]
 public class FileCopyTests
 {
     [Test]

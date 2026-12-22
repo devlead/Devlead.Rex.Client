@@ -1,0 +1,34 @@
+# An isolated .NET SDK environment with a Rex server, reachable from the host over a loopback port or over a
+# tailnet. See README.md next to this file.
+
+# The AOT-ready SDK image: publishing with PublishAot=true works without installing a toolchain.
+ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0-resolute-aot
+FROM ${SDK_IMAGE}
+
+# The Rex release channel: stable, preview or snapshot.
+ARG REX_CHANNEL=preview
+
+# The install script checks the release archive's SHA-256, and installs rex and its rex-net-* network helpers
+# (rex-net-tailscale for REX_MODE=tailscale) into /usr/local/bin. The image has the curl, tar and gzip it needs.
+RUN curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --tarball --channel "${REX_CHANNEL}" \
+    && rex version
+
+COPY --chmod=0755 rex-entrypoint.sh /usr/local/bin/rex-entrypoint
+
+# The server's state: its saved sessions, and the built-in Tailscale login, so an auth key is needed only once.
+RUN install -d -o app -g app -m 0700 /var/lib/rex \
+    && install -d -o app -g app /home/app/work
+
+ENV REX_STATE_DIR=/var/lib/rex \
+    REX_SERVER=unix:///var/lib/rex/server.sock \
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    DOTNET_NOLOGO=1
+
+VOLUME ["/var/lib/rex"]
+USER app
+WORKDIR /home/app/work
+
+# Plain HTTP for REX_MODE=local. It admits anyone who can reach it, so publish it to 127.0.0.1 only.
+EXPOSE 7297
+
+ENTRYPOINT ["/usr/local/bin/rex-entrypoint"]

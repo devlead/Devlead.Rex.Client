@@ -109,6 +109,7 @@ public class PluginBlockTests
     }
 
     [Test]
+    [SharesMachineWithRex]
     [Arguments(false)]
     [Arguments(true)]
     public async Task A_Csv_Opens_In_The_File_Viewer_As_A_Table(bool forceCli, CancellationToken cancellationToken)

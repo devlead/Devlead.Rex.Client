@@ -7,11 +7,13 @@ namespace Devlead.Rex.Client.Api;
 /// </summary>
 public sealed class RexHostResolver(RexEnvironment environment, IRexStreamConnector connector, RexClientOptions? options = null)
 {
-    /// <param name="host">Null or empty for the local server (REX_SERVER), a label from rex hosts, or an address.</param>
+    /// <param name="host">
+    /// Null or empty for the server REX_SERVER names, whichever way it's reached, a label from rex hosts, or an address.
+    /// </param>
     /// <param name="cancellationToken">Cancels the lookup.</param>
     /// <exception cref="ArgumentException">No host has that label, and it isn't an address.</exception>
     /// <exception cref="RexProtocolException">
-    /// The local server, which keeps the hosts, can't be reached, or the address is one this client can't connect to,
+    /// REX_SERVER isn't an address this client can connect to, or the address is one this client can't connect to,
     /// such as a network plugin's foo://studio, which the rex CLI can.
     /// </exception>
     public async Task<RexEndpoint> ResolveAsync(string? host, CancellationToken cancellationToken)
@@ -19,7 +21,7 @@ public sealed class RexHostResolver(RexEnvironment environment, IRexStreamConnec
         if (string.IsNullOrEmpty(host))
         {
             return Local() ?? throw new RexProtocolException(
-                $"There's no local Rex server to copy with: {RexEnvironment.ServerVariable} isn't a named pipe or Unix socket.");
+                $"{RexEnvironment.ServerVariable} isn't a Rex server address this client can connect to: {environment.Server ?? "it isn't set"}.{NetworkPluginHint([environment.Server ?? string.Empty])}");
         }
 
         // An address with a scheme can't be a label.
@@ -70,6 +72,8 @@ public sealed class RexHostResolver(RexEnvironment environment, IRexStreamConnec
 
     private static readonly HashSet<string> KnownSchemes = new(["npipe", "unix", "tcp", "http", "https", "ws", "wss", "ssh"], StringComparer.OrdinalIgnoreCase);
 
+    // The server REX_SERVER names: in a Rex terminal its pipe or socket, and otherwise whatever server it was pointed at,
+    // such as a container's loopback port or a host on the tailnet, as the rex CLI takes it.
     private RexEndpoint? Local()
-        => RexEndpoint.TryParse(environment.Server, out var local) && local is not RexEndpoint.Https ? local : null;
+        => RexEndpoint.TryParse(environment.Server, out var local) ? local : null;
 }
