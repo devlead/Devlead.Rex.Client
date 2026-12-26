@@ -11,7 +11,7 @@ public sealed class TypesCommand(IAnsiConsole console, IRexClientFactory clients
         await using var rex = await clients.CreateAsync(settings.ForceCli, cancellationToken);
         var types = await rex.GetBlockTypesAsync(cancellationToken);
 
-        var table = new Table().AddColumns("Flavor", "Title", "State", "Terminal", "Opens", "Description");
+        var table = new Table().AddColumns("Flavor", "Title", "State", "Terminal", "Opens", "Keys", "Description");
         foreach (var type in types)
         {
             table.AddRow(
@@ -20,6 +20,7 @@ public sealed class TypesCommand(IAnsiConsole console, IRexClientFactory clients
                 type.Available ? "[green]available[/]" : $"[red]{Markup.Escape(type.Reason ?? "unavailable")}[/]",
                 type.HasTerminal ? "yes" : string.Empty,
                 Markup.Escape(Opens(type)),
+                type.Keys.Count > 0 ? type.Keys.Count.ToString(CultureInfo.InvariantCulture) : string.Empty,
                 Markup.Escape(type.Description));
         }
 

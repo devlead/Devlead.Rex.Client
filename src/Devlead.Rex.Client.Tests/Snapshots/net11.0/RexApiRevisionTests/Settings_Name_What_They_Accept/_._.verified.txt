@@ -7,7 +7,8 @@
     Accepts31: true,
     Accepts41: false,
     Accepts57: false,
-    Accepts64: false
+    Accepts64: false,
+    Accepts69: false
   },
   {
     Setting: Range(31, 35),
@@ -17,26 +18,29 @@
     Accepts31: true,
     Accepts41: false,
     Accepts57: false,
-    Accepts64: false
+    Accepts64: false,
+    Accepts69: false
   },
   {
     Setting: Negotiate,
     Lowest: 31,
-    Highest: 64,
+    Highest: 69,
     Accepts30: false,
     Accepts31: true,
     Accepts41: true,
     Accepts57: true,
-    Accepts64: true
+    Accepts64: true,
+    Accepts69: true
   },
   {
     Setting: Negotiate,
     Lowest: 31,
-    Highest: 64,
+    Highest: 69,
     Accepts30: false,
     Accepts31: true,
     Accepts41: true,
     Accepts57: true,
-    Accepts64: true
+    Accepts64: true,
+    Accepts69: true
   }
 ]
