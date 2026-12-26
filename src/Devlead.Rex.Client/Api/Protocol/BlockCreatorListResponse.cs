@@ -10,13 +10,24 @@ public sealed record BlockCreatorListResponse(IReadOnlyList<BlockCreatorListResp
     /// <param name="HostId">The host_id of the server whose creator it is.</param>
     /// <param name="Availability">Why it can't make blocks right now; null when it can.</param>
     /// <param name="Flavors">The kinds of block it makes.</param>
+    /// <param name="Api">What its blocks provide; only its default keys are read here.</param>
     public sealed record Creator(
         string Name,
         string? Title = null,
         string? Description = null,
         string? HostId = null,
         Availability? Availability = null,
-        IReadOnlyList<Flavor>? Flavors = null);
+        IReadOnlyList<Flavor>? Flavors = null,
+        CreatorApi? Api = null);
+
+    /// <param name="Keys">The default keys of its blocks, which the blocks handle themselves. API revision 69.</param>
+    public sealed record CreatorApi(IReadOnlyList<DefaultKey>? Keys = null);
+
+    /// <param name="Key">The key, such as r, G, ? or ctrl+c, as the character it types or a name like enter.</param>
+    /// <param name="Action">The short name of the block method it calls, such as rename.</param>
+    /// <param name="Title">What it does, such as Rename.</param>
+    /// <param name="Args">The arguments it calls the method with; null when it supplies none.</param>
+    public sealed record DefaultKey(string? Key, string? Action, string? Title = null, JsonElement? Args = null);
 
     /// <param name="FullName">The full flavor name, such as com.superlogical.fs.browser; flavor on the wire.</param>
     /// <param name="Name">The flavor's short name, such as browser.</param>

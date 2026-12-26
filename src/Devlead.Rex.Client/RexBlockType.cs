@@ -27,6 +27,13 @@ public sealed record RexBlockType(
     /// </summary>
     public IReadOnlyList<RexOpenClaim> Opens { get; init; } = [];
 
+    /// <summary>
+    /// The default keys of blocks from its creator, which every flavor of the creator shares; empty if they have none, and
+    /// on servers before Rex 1.1.0-preview.4. If several have the same key, the block performs the first one that applies.
+    /// Keys a person rebinds with rex.bind aren't reflected here.
+    /// </summary>
+    public IReadOnlyList<RexBlockKey> Keys { get; init; } = [];
+
     internal static IReadOnlyList<RexBlockType> From(Api.Protocol.BlockCreatorListResponse response)
         => [.. (response.Creators ?? []).SelectMany(creator => (creator.Flavors ?? []).Select(flavor => new RexBlockType(
             flavor.FullName,
@@ -42,5 +49,8 @@ public sealed record RexBlockType(
                 claim.Types ?? [],
                 string.Equals(claim.Rank, "fallback", StringComparison.Ordinal),
                 claim.Many ?? false))],
+            Keys = [.. (creator.Api?.Keys ?? [])
+                .Where(key => !string.IsNullOrEmpty(key.Key) && !string.IsNullOrEmpty(key.Action))
+                .Select(key => new RexBlockKey(key.Key!, key.Action!, key.Title ?? key.Action!, key.Args))],
         }))];
 }

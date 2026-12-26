@@ -2,7 +2,7 @@
   Revision: Negotiate,
   ServerApiRevision: 31,
   HelloRevisions: [
-    64
+    69
   ],
   Features: [
     {

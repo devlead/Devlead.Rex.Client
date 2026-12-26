@@ -1,12 +1,12 @@
 ﻿[
-  This library speaks Rex API revisions 31 to 64, not 30. (Parameter 'Revision')
+  This library speaks Rex API revisions 31 to 69, not 30. (Parameter 'Revision')
 Actual value was 30.,
-  This library speaks Rex API revisions 31 to 64, not 65. (Parameter 'Revision')
-Actual value was 65.,
-  This library speaks Rex API revisions 31 to 64, not 30. (Parameter 'Minimum')
+  This library speaks Rex API revisions 31 to 69, not 70. (Parameter 'Revision')
+Actual value was 70.,
+  This library speaks Rex API revisions 31 to 69, not 30. (Parameter 'Minimum')
 Actual value was 30.,
-  This library speaks Rex API revisions 31 to 64, not 65. (Parameter 'Maximum')
-Actual value was 65.,
+  This library speaks Rex API revisions 31 to 69, not 70. (Parameter 'Maximum')
+Actual value was 70.,
   Maximum is below Minimum (41). (Parameter 'Maximum')
 Actual value was 31.
 ]

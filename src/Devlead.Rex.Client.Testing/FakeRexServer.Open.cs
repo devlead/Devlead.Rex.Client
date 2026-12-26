@@ -45,16 +45,27 @@ public sealed partial class FakeRexServer
     private static BlockCreatorListResponse.Creator Viewer()
     {
         var creator = Creator(ViewerCreator, "Viewer", (RexFlavors.FileViewer, "File viewer", true));
-        return creator with { Flavors = [creator.Flavors![0] with { Open = [new(["*/*"], "fallback", true)] }] };
+        return creator with
+        {
+            Flavors = [creator.Flavors![0] with { Open = [new(["*/*"], "fallback", true)] }],
+            Api = Keys(("x", "toggle_hex", "Toggle Hex"), ("R", "reload", "Reload File"), ("?", "shortcuts", "Keyboard Shortcuts")),
+        };
     }
 
-    /// <summary>block_creator.list as a server on <see cref="ApiRevision"/> lists it: before 64, no viewer and no open.</summary>
+    /// <summary>
+    /// block_creator.list as a server on <see cref="ApiRevision"/> lists it: before 64, no viewer and no open; before 69,
+    /// no default keys.
+    /// </summary>
     private BlockCreatorListResponse.Creator[] ListedCreators()
-        => ApiRevision >= RexApiFeature.OpenItems.Revision
-            ? [.. creators]
-            : [.. creators
-                .Where(creator => creator.Name != ViewerCreator)
-                .Select(creator => creator with { Flavors = [.. (creator.Flavors ?? []).Select(flavor => flavor with { Open = null })] })];
+        => [.. creators
+            .Where(creator => ApiRevision >= RexApiFeature.OpenItems.Revision || creator.Name != ViewerCreator)
+            .Select(creator => ApiRevision >= RexApiFeature.OpenItems.Revision
+                ? creator
+                : creator with { Flavors = [.. (creator.Flavors ?? []).Select(flavor => flavor with { Open = null })] })
+            .Select(creator => ApiRevision >= KeysRevision ? creator : creator with { Api = null })];
+
+    /// <summary>The revision that added default keys to block_creator.list: Rex 1.1.0-preview.4.</summary>
+    private const int KeysRevision = 69;
 
     private JsonElement? OpenItems(OpenItemsRequest request)
     {
