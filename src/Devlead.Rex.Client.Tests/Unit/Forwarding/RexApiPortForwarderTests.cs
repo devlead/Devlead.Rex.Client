@@ -71,8 +71,10 @@ public class RexApiPortForwarderTests
         var reply = await LoopbackEcho.ExchangeAsync(() => server.ConnectToTunnelAsync(run.Forwards[0].BlockId));
         await Eventually.TrueAsync(() => server.Transfers.Count == 1, "the tunnel stream to end");
 
-        // Then
-        await Verify(new { reply, server.Transfers }).ScrubLinesWithReplace(PortScrubber.Scrub);
+        // Then: the stream ends without a close handshake. Which WebSocket error says so depends on timing, so only
+        // whether there is one is compared.
+        var transfers = server.Transfers.Select(transfer => transfer with { Problem = transfer.Problem is null ? null : "(a WebSocket error)" });
+        await Verify(new { reply, Transfers = transfers }).ScrubLinesWithReplace(PortScrubber.Scrub);
     }
 
     [Test]
