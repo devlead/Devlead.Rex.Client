@@ -182,4 +182,33 @@ public class RexJsonContextTests
         // Then
         await Verify(new { types, opened, reloaded, reloaded.HasErrors, request });
     }
+
+    [Test]
+    public async Task Block_Types_Read_The_Default_Keys_Of_Preview_4()
+    {
+        // Given, trimmed from Rex 1.1.0-preview.4 (revision 69): rex block types --json. The keys sit beside the methods, in
+        // the creator's api, and every flavor of the creator shares them. One key here supplies args, one names no action.
+        const string Types = """
+            {"creators":[{"name":"com.superlogical.viewer","title":"Viewer","host_id":"host-1",
+              "flavors":[{"name":"file","flavor":"com.superlogical.viewer.file","title":"File viewer","ui":["terminal"]}],
+              "api":{"methods":[{"name":"com.superlogical.viewer.toggle_hex","action":{"title":"Toggle Hex"}}],
+                "keys":[{"key":"x","action":"toggle_hex","title":"Toggle Hex"},
+                        {"key":"H","action":"show_view","args":{"view":"hex"},"title":"Show as Hex"},
+                        {"key":"q","title":"Future"},
+                        {"key":"?","action":"shortcuts","title":"Keyboard Shortcuts"}]}},
+             {"name":"com.superlogical.fs","flavors":[{"flavor":"com.superlogical.fs.browser"},{"flavor":"com.superlogical.fs.fs"}],
+              "api":{"keys":[{"key":"r","action":"rename","title":"Rename"}]}},
+             {"name":"com.superlogical.terminal","flavors":[{"flavor":"com.superlogical.terminal.shell"}],"api":{"keys":null}}]}
+            """;
+
+        // When
+        var types = RexBlockType.From(JsonSerializer.Deserialize(Types, RexJsonContext.Default.BlockCreatorListResponse)!);
+
+        // Then
+        await Verify(types.Select(type => new
+        {
+            type.Flavor,
+            Keys = type.Keys.Select(key => new { key.Key, key.Action, key.Title, Args = key.Args?.GetRawText() }),
+        }));
+    }
 }

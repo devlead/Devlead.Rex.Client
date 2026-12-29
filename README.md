@@ -5,7 +5,7 @@
 
 A .NET client for [Rex](https://superlogical.com/): open panes, tabs and layouts, run blocks of any flavor on this host or another, open files in the block that suits them, copy files, forward ports, follow events and report program status, from a program running in a Rex terminal.
 
-The client talks to the Rex server's API over the pipe or socket in `REX_SERVER`, and falls back to the `rex` CLI when the API can't be reached. It also connects to another host over HTTPS, and over plain HTTP to a server on this machine's loopback, such as `http://127.0.0.1:7297` for a [container](container/README.md). A plain HTTP server lets every caller in, so the client takes `http://` only for `127.0.0.1`, `::1` or `localhost` and leaves any other `http://` address to the `rex` CLI.
+The client talks to the Rex server's API over the pipe or socket in `REX_SERVER` (`npipe://`, `unix:///path` or, as Rex 1.1.0-preview.4 also takes it, `unix:/path`), and falls back to the `rex` CLI when the API can't be reached. It also connects to another host over HTTPS, and over plain HTTP to a server on this machine's loopback, such as `http://127.0.0.1:7297` for a [container](container/README.md). A plain HTTP server lets every caller in, so the client takes `http://` only for `127.0.0.1`, `::1` or `localhost` and leaves any other `http://` address to the `rex` CLI.
 
 ## Installation
 
@@ -105,7 +105,7 @@ Console.WriteLine($"{opened.BlockId} is a {opened.Flavor} block for {opened.Medi
 await rex.OpenItemsAsync(environment.Block!, ["notes.md"], new RexOpenOptions(With: RexFlavors.FileViewer), cancellationToken);
 ```
 
-Relative paths are made absolute here, as the server needs them, and the files must be on the server's machine. The new block goes on the right of or below the opener, or on its longer side when `Side` is null, and gets focus. `RexBlockType.Opens` lists the types each block type takes, with `Fallback` on a claim that is used only when nothing else claims the type, such as the viewer's `*/*`.
+Relative paths are made absolute here, as the server needs them, and the files must be on the server's machine. The new block goes on the right of or below the opener, or on its longer side when `Side` is null, and gets focus. `RexBlockType.Opens` lists the types each block type takes, with `Fallback` on a claim that is used only when nothing else claims the type, such as the viewer's `*/*`. `RexBlockType.Keys` lists a block type's default keys, each with the block method it calls, from Rex 1.1.0-preview.4 (revision 69); they are the same for every flavor of a creator, and empty on older servers.
 
 ### Copying files
 
@@ -146,12 +146,13 @@ Rex numbers its control API in revisions. The client asks for a revision when it
 | 1.0.2-preview.3 | 41 |
 | 1.1.0-preview.1 | 57 |
 | 1.1.0-preview.2 | 64 |
+| 1.1.0-preview.4 | 69 |
 
-This library speaks revisions 31 to 64 (`RexApiRevision.Oldest` and `RexApiRevision.Latest`). `RexApiRevision` sets which of them a client accepts:
+This library speaks revisions 31 to 69 (`RexApiRevision.Oldest` and `RexApiRevision.Latest`). `RexApiRevision` sets which of them a client accepts:
 
 | Setting | Asks for | Accepts | Use it to |
 |---|---|---|---|
-| `new RexApiRevision.Negotiate()` (the default) | 64 | 31 to 64 | Work with every server, with the features of its revision. |
+| `new RexApiRevision.Negotiate()` (the default) | 69 | 31 to 69 | Work with every server, with the features of its revision. |
 | `new RexApiRevision.Range(41, 41)` | the maximum | minimum to maximum | Require a revision's features, and fail at connect on an older server. |
 | `new RexApiRevision.Exact(31)` | 31 | only 31 | Pin the protocol, as this library did before it could negotiate. |
 
@@ -179,7 +180,7 @@ What can go wrong, and what to do:
 
 | Error | When | Fix |
 |---|---|---|
-| `ArgumentOutOfRangeException` | A setting names a revision outside 31 to 64, or a `Range` minimum above its maximum. | Use a revision this library speaks. |
+| `ArgumentOutOfRangeException` | A setting names a revision outside 31 to 69, or a `Range` minimum above its maximum. | Use a revision this library speaks. |
 | `RexProtocolException` at connect | The server answered with a revision the setting doesn't accept, such as a 1.0.1 server and `Exact(41)`. The message names both and the fix. `RexClientFactory` falls back to the `rex` CLI then. | Update the server, or widen the setting. |
 | `RexUnsupportedException` (a `NotSupportedException`) | A feature needs a newer revision than the connection uses. Thrown before anything is sent. The message says whether the server or the setting holds it back. | Check `IRexClient.SupportsAsync` or `RexApiClient.Supports` first and pick another way, update the server, or widen the setting. |
 
@@ -236,7 +237,7 @@ await rex.SplitAsync(server.HostBlock, RexSplit.Left, 30, "Info", focus: false, 
 // server.Blocks and server.Calls show what the app did.
 ```
 
-`FakeRexServer.ApiRevision` sets the revision the fake speaks, 64 unless set; set 31 to test an app against Rex 1.0.1, or 41 against 1.0.2-preview.3. `RexVersion` sets the version its status reports. `SetTerminalText` and `TerminalText` stand in for what a pane shows. `AddHost` adds a host and returns its ID, `AddPlugin` and `CrashPlugin` a block plugin and its crash, and `NetworkPlugins`, `Pairing` and `DevicePolicy` set what its status reports; `RestartedPlugins` lists the restarts. `AddPlugin` takes the types a plugin opens, `OpenedItems` lists what `session.open_items` opened, choosing the block by the file's extension, and `ConfigDiagnostics` sets what `server.config_reload` reports.
+`FakeRexServer.ApiRevision` sets the revision the fake speaks, 69 unless set; set 31 to test an app against Rex 1.0.1, or 41 against 1.0.2-preview.3. `RexVersion` sets the version its status reports. `SetTerminalText` and `TerminalText` stand in for what a pane shows. `AddHost` adds a host and returns its ID, `AddPlugin` and `CrashPlugin` a block plugin and its crash, and `NetworkPlugins`, `Pairing` and `DevicePolicy` set what its status reports; `RestartedPlugins` lists the restarts. `AddPlugin` takes the types a plugin opens, `OpenedItems` lists what `session.open_items` opened, choosing the block by the file's extension, and `ConfigDiagnostics` sets what `server.config_reload` reports.
 
 ## Sample
 
@@ -258,7 +259,7 @@ dotnet run --project sample/Devlead.Rex.Client.Sample -- layout window
 | `terminal` | `send`, `capture` |
 | `events` | `watch` |
 
-The commands that call the API directly (`info`, `events`) take `--revision negotiate|31|31-64`. `info server` also takes `--cli`, to read the status through the `rex` CLI. `layout split` takes `--flavor` and `--options` to open a block of another flavor, such as `com.superlogical.fs.browser`, and `--host` to run it on another host. `layout open` opens files in the block the server picks, or the one `--with` names.
+The commands that call the API directly (`info`, `events`) take `--revision negotiate|31|31-69`. `info server` also takes `--cli`, to read the status through the `rex` CLI. `layout split` takes `--flavor` and `--options` to open a block of another flavor, such as `com.superlogical.fs.browser`, and `--host` to run it on another host. `layout open` opens files in the block the server picks, or the one `--with` names.
 
 ## Building
 

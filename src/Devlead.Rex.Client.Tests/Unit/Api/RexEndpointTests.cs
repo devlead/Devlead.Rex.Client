@@ -13,6 +13,8 @@ public class RexEndpointTests
             "npipe:////./pipe/",
             "unix:///run/user/1000/rex/server.sock",
             "unix://relative/server.sock",
+            "unix:/run/user/1000/rex/server.sock",
+            "unix:relative/server.sock",
             "/run/user/1000/rex/server.sock",
             "http://localhost:7000",
             string.Empty,

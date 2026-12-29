@@ -12,6 +12,9 @@ public closed record RexEndpoint
 {
     private const string PipePrefix = "npipe:////./pipe/";
     private const string UnixPrefix = "unix://";
+
+    // unix:/path/to/server.sock, with one slash, which Rex accepts since 1.1.0-preview.4.
+    private const string UnixShortPrefix = "unix:";
     private const string HttpsPrefix = "https://";
     private const string HttpPrefix = "http://";
     private const int HttpsPort = 443;
@@ -61,7 +64,8 @@ public closed record RexEndpoint
     };
 
     /// <summary>
-    /// Parses npipe:////./pipe/NAME, unix:///path/to/server.sock, a bare absolute socket path, https://host[:port],
+    /// Parses npipe:////./pipe/NAME, unix:///path/to/server.sock or unix:/path/to/server.sock, a bare absolute socket
+    /// path, https://host[:port],
     /// http://host[:port] when the host is a loopback address or localhost, or a bare host name with a dot, such as a
     /// host's Tailscale name. Other addresses, such as ssh:// or http:// to another machine, return false, so callers
     /// go through the rex CLI instead.
@@ -74,6 +78,8 @@ public closed record RexEndpoint
             _ when value.StartsWith(PipePrefix, StringComparison.OrdinalIgnoreCase) && value.Length > PipePrefix.Length
                 => new NamedPipe(value[PipePrefix.Length..]),
             _ when value.StartsWith(UnixPrefix, StringComparison.OrdinalIgnoreCase) && value[UnixPrefix.Length..] is ['/', _, ..] path
+                => new UnixSocket(path),
+            _ when value.StartsWith(UnixShortPrefix, StringComparison.OrdinalIgnoreCase) && value[UnixShortPrefix.Length..] is ['/', not '/', ..] path
                 => new UnixSocket(path),
             ['/', _, ..] => new UnixSocket(value),
             _ when value.StartsWith(HttpsPrefix, StringComparison.OrdinalIgnoreCase) => ParseHttps(value),

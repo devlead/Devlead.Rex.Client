@@ -14,7 +14,24 @@
       Description: A File browser.,
       Creator: com.superlogical.fs,
       Available: true,
-      HasTerminal: true
+      HasTerminal: true,
+      Keys: [
+        {
+          Key: enter,
+          Action: open_entry,
+          Title: Open
+        },
+        {
+          Key: r,
+          Action: rename,
+          Title: Rename
+        },
+        {
+          Key: ?,
+          Action: shortcuts,
+          Title: Keyboard Shortcuts
+        }
+      ]
     },
     {
       Flavor: com.superlogical.fs.fs,
@@ -22,7 +39,24 @@
       Description: A Filesystem.,
       Creator: com.superlogical.fs,
       Available: true,
-      HasTerminal: false
+      HasTerminal: false,
+      Keys: [
+        {
+          Key: enter,
+          Action: open_entry,
+          Title: Open
+        },
+        {
+          Key: r,
+          Action: rename,
+          Title: Rename
+        },
+        {
+          Key: ?,
+          Action: shortcuts,
+          Title: Keyboard Shortcuts
+        }
+      ]
     },
     {
       Flavor: com.superlogical.tunnel.dial,
@@ -54,6 +88,23 @@
           ],
           Fallback: true,
           Many: true
+        }
+      ],
+      Keys: [
+        {
+          Key: x,
+          Action: toggle_hex,
+          Title: Toggle Hex
+        },
+        {
+          Key: R,
+          Action: reload,
+          Title: Reload File
+        },
+        {
+          Key: ?,
+          Action: shortcuts,
+          Title: Keyboard Shortcuts
         }
       ]
     },

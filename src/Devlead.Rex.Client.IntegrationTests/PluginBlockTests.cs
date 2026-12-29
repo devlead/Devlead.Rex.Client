@@ -32,6 +32,11 @@ public class PluginBlockTests
         await Assert.That(status.ApiRevision).IsGreaterThanOrEqualTo(57);
         await Assert.That(status.Plugins).IsNotNull();
         await Assert.That(status.NetworkPlugins).IsNotNull();
+        // Rex 1.1.0-preview.4 lists each block type's default keys. An older rex CLI drops them, whatever the server sends.
+        if (status.ApiRevision >= 69 && (!forceCli || await CliApiRevisionAsync(cancellationToken) >= 69))
+        {
+            await Assert.That(browser.Keys.Any(key => key.Action == "rename")).IsTrue();
+        }
     }
 
     [Test]
@@ -155,5 +160,13 @@ public class PluginBlockTests
         {
             Skip.Test("The Rex server is older than 1.1.0-preview.1 (API revision 57).");
         }
+    }
+
+    /// <summary>The API revision of the rex CLI itself, which can be older than the server's.</summary>
+    private static async Task<int> CliApiRevisionAsync(CancellationToken cancellationToken)
+    {
+        var json = await LiveRex.Get<Devlead.Rex.Client.Cli.IRexCliRunner>().RunAsync(["version", "--json"], cancellationToken);
+        using var document = System.Text.Json.JsonDocument.Parse(json);
+        return document.RootElement.TryGetProperty("api_revision", out var revision) && revision.TryGetInt32(out var value) ? value : 0;
     }
 }
