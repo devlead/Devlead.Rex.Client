@@ -25,6 +25,9 @@ public sealed partial class RexApiRexClient
         await api.CallAsync(new PluginRestartRequest(name), cancellationToken);
     }
 
+    public async Task<RexKeymap> GetKeymapAsync(CancellationToken cancellationToken)
+        => RexKeymap.From(await api.CallAsync(new ClientKeymapRequest(), cancellationToken));
+
     public async Task<RexConfigReload> ReloadConfigAsync(CancellationToken cancellationToken)
         => RexConfigReload.From(await api.CallAsync(new ConfigReloadRequest(), cancellationToken));
 }

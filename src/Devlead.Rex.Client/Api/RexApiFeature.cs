@@ -35,9 +35,15 @@ public sealed record RexApiFeature(string Name, int Revision)
     /// <summary>Opening files and folders in the block that suits them, with <see cref="IRexClient.OpenItemsAsync"/>.</summary>
     public static RexApiFeature OpenItems { get; } = new("Opening files in a block", 64);
 
+    /// <summary>
+    /// Calling any method a block provides, with <see cref="IRexClient.CallBlockMethodAsync"/> and the helpers in
+    /// <see cref="RexBlockMethods"/>.
+    /// </summary>
+    public static RexApiFeature BlockMethods { get; } = new("Calling a block's methods", 57);
+
     /// <summary>Every feature, oldest first.</summary>
     public static IReadOnlyList<RexApiFeature> All { get; } =
-        [TerminalInput, TerminalCaptureArea, PluginTerminals, RemoteBlocks, BlockTypes, PluginRestart, OpenItems];
+        [TerminalInput, TerminalCaptureArea, PluginTerminals, RemoteBlocks, BlockTypes, PluginRestart, BlockMethods, OpenItems];
 
     public override string ToString() => $"{Name} (API revision {Revision})";
 }

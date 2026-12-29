@@ -47,6 +47,25 @@ public sealed partial class RexApiRexClient
             cancellationToken);
     }
 
+    public async Task<JsonElement> CallBlockMethodAsync(string blockId, string method, JsonElement? args, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(blockId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(method);
+        RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.BlockMethods, api.ServerApiRevision, api.Revision);
+        var session = await GetSessionAsync(blockId, cancellationToken);
+        return await api.CallAsync(new BlockMethodRequest<JsonElement>(session, blockId, method, BlockMethodArguments(args)), cancellationToken);
+    }
+
+    /// <summary>A block method's arguments, which must be an object: null sends an empty one, as rex block call does.</summary>
+    internal static JsonElement BlockMethodArguments(JsonElement? args)
+        => args is { ValueKind: not (JsonValueKind.Undefined or JsonValueKind.Null) } given
+            ? given.ValueKind == JsonValueKind.Object
+                ? given
+                : throw new ArgumentException($"A block method's arguments must be a JSON object, not {given.ValueKind}.", nameof(args))
+            : EmptyArguments;
+
+    private static readonly JsonElement EmptyArguments = JsonElement.Parse("{}");
+
     /// <summary>
     /// From API revision 57, terminal methods go through block.method by their short names, which reach the terminal of
     /// any block that has one, such as a plugin's. Their full names work only on blocks the terminal creator made.

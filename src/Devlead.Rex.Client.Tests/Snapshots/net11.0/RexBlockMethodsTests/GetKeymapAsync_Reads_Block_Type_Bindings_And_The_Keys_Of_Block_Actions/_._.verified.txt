@@ -1,0 +1,99 @@
+﻿{
+  keymap: {
+    Bindings: [
+      {
+        Keys: [
+          R
+        ],
+        Action: com.superlogical.fs.rename,
+        Source: init.lua:4,
+        BlockType: com.superlogical.fs.browser
+      },
+      {
+        Keys: [
+          ctrl+shift+e
+        ],
+        Action: dev_layout,
+        Source: init.lua:2
+      }
+    ],
+    Actions: [
+      {
+        Name: com.superlogical.fs.open_entry,
+        Kind: block,
+        Keys: [
+          {
+            Key: enter,
+            Title: Open
+          }
+        ]
+      },
+      {
+        Name: com.superlogical.fs.rename,
+        Kind: block,
+        Keys: [
+          {
+            Key: r,
+            Title: Rename
+          }
+        ]
+      },
+      {
+        Name: com.superlogical.fs.shortcuts,
+        Kind: block,
+        Keys: [
+          {
+            Key: ?,
+            Title: Keyboard Shortcuts
+          }
+        ]
+      },
+      {
+        Name: com.superlogical.viewer.toggle_hex,
+        Kind: block,
+        Keys: [
+          {
+            Key: x,
+            Title: Toggle Hex
+          }
+        ]
+      },
+      {
+        Name: com.superlogical.viewer.reload,
+        Kind: block,
+        Keys: [
+          {
+            Key: R,
+            Title: Reload File
+          }
+        ]
+      },
+      {
+        Name: com.superlogical.viewer.shortcuts,
+        Kind: block,
+        Keys: [
+          {
+            Key: ?,
+            Title: Keyboard Shortcuts
+          }
+        ]
+      }
+    ],
+    Diagnostics: [
+      {
+        Severity: warning,
+        Message: nope isn't an action,
+        Source: init.lua:7,
+        Action: nope,
+        IsError: false
+      }
+    ],
+    ConfigPath: /home/rex/.config/rex/init.lua,
+    ConfigExists: true,
+    ConfigGeneration: 1
+  },
+  Call: {
+    Method: client.keymap,
+    Payload: {}
+  }
+}

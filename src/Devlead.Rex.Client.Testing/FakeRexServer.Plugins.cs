@@ -12,7 +12,10 @@ public sealed partial class FakeRexServer
     private readonly List<BlockCreatorListResponse.Creator> creators =
     [
         Creator(TerminalCreator, "Terminal", (RexFlavors.Shell, "Shell", true)),
-        Creator("com.superlogical.fs", "Files", (RexFlavors.FileBrowser, "File browser", true), (FsBlockOptions.Flavor, "Filesystem", false)),
+        Creator("com.superlogical.fs", "Files", (RexFlavors.FileBrowser, "File browser", true), (FsBlockOptions.Flavor, "Filesystem", false)) with
+        {
+            Api = Keys(("enter", "open_entry", "Open"), ("r", "rename", "Rename"), ("?", "shortcuts", "Keyboard Shortcuts")),
+        },
         Creator(TunnelDialOptions.Creator, "Tunnel", (TunnelDialOptions.Flavor, "Dial tunnel", false), (TunnelListenOptions.Flavor, "Listen tunnel", false)),
         Viewer(),
     ];
@@ -92,6 +95,10 @@ public sealed partial class FakeRexServer
                 flavor.Title,
                 $"A {flavor.Title}.",
                 Ui: flavor.Terminal ? [TerminalUi] : null))]);
+
+    /// <summary>Default keys, as Rex 1.1.0-preview.4 (API revision 69) lists them for its own blocks.</summary>
+    private static BlockCreatorListResponse.CreatorApi Keys(params (string Key, string Action, string Title)[] keys)
+        => new([.. keys.Select(key => new BlockCreatorListResponse.DefaultKey(key.Key, key.Action, key.Title))]);
 
     private JsonElement? BlockCreatorList()
     {
@@ -216,7 +223,7 @@ public sealed partial class FakeRexServer
             TerminalInputRequest.BlockMethodName => TerminalInput(Read(payload, RexJsonContext.Default.TerminalInputRequest), fullName: false),
             TerminalFormatRequest.BlockMethodName => TerminalFormat(Read(payload, RexJsonContext.Default.TerminalFormatRequest), fullName: false),
             TerminalBlobReadRequest.BlockMethodName => TerminalBlobRead(Read(payload, RexJsonContext.Default.TerminalBlobReadRequest), fullName: false),
-            _ => throw new FakeRexException("method_not_found", 404, $"no block method is named \"{method}\""),
+            _ => ContentBlockMethod(method, payload),
         };
     }
 

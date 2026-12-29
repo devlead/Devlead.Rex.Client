@@ -1,0 +1,47 @@
+﻿[
+  {
+    Flavor: com.superlogical.viewer.file,
+    Keys: [
+      {
+        Key: x,
+        Action: toggle_hex,
+        Title: Toggle Hex
+      },
+      {
+        Key: H,
+        Action: show_view,
+        Title: Show as Hex,
+        Args: {"view":"hex"}
+      },
+      {
+        Key: ?,
+        Action: shortcuts,
+        Title: Keyboard Shortcuts
+      }
+    ]
+  },
+  {
+    Flavor: com.superlogical.fs.browser,
+    Keys: [
+      {
+        Key: r,
+        Action: rename,
+        Title: Rename
+      }
+    ]
+  },
+  {
+    Flavor: com.superlogical.fs.fs,
+    Keys: [
+      {
+        Key: r,
+        Action: rename,
+        Title: Rename
+      }
+    ]
+  },
+  {
+    Flavor: com.superlogical.terminal.shell,
+    Keys: []
+  }
+]

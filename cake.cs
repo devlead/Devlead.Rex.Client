@@ -129,6 +129,8 @@ Task("Container-Test")
             engine.Invoke(
                 TimeSpan.FromMinutes(20),
                 "build",
+                // Without the cache, so the install step fetches the channel's current release, not one cached earlier.
+                "--no-cache",
                 "-t", image,
                 "-f", containerPath.CombineWithFilePath("Containerfile").FullPath,
                 "--build-arg", $"REX_CHANNEL={context.Argument("rex-channel", "preview")}",

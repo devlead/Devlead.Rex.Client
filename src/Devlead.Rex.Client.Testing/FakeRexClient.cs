@@ -169,6 +169,18 @@ public sealed class FakeRexClient(FakeRexServer server, RexApiRevision? revision
         Call(new PluginRestartRequest(name));
     }
 
+    public Task<RexKeymap> GetKeymapAsync(CancellationToken cancellationToken)
+        => Task.FromResult(RexKeymap.From(Call(new ClientKeymapRequest())));
+
+    public async Task<JsonElement> CallBlockMethodAsync(string blockId, string method, JsonElement? args, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(blockId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(method);
+        var arguments = RexApiRexClient.BlockMethodArguments(args);
+        RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.BlockMethods, await GetApiRevisionAsync(cancellationToken), revision);
+        return Call(new BlockMethodRequest<JsonElement>(server.SessionId, blockId, method, arguments));
+    }
+
     /// <summary>The revision the server's <see cref="FakeRexServer.ApiRevision"/> and the setting agree on.</summary>
     public Task<int> GetApiRevisionAsync(CancellationToken cancellationToken)
         => Task.FromResult(Math.Min(server.ApiRevision, revision.Highest));

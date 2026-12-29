@@ -32,6 +32,11 @@ public class PluginBlockTests
         await Assert.That(status.ApiRevision).IsGreaterThanOrEqualTo(57);
         await Assert.That(status.Plugins).IsNotNull();
         await Assert.That(status.NetworkPlugins).IsNotNull();
+        // Rex 1.1.0-preview.4 lists each block type's default keys. An older rex CLI drops them, whatever the server sends.
+        if (status.ApiRevision >= 69 && (!forceCli || await CliApiRevisionAsync(cancellationToken) >= 69))
+        {
+            await Assert.That(browser.Keys.Any(key => key.Action == "rename")).IsTrue();
+        }
     }
 
     [Test]
@@ -149,11 +154,98 @@ public class PluginBlockTests
         await Assert.That(text).Contains("beta");
     }
 
+    [Test]
+    [SharesMachineWithRex]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task A_File_Browser_Goes_To_A_Folder_And_Renames_The_Selected_File(bool forceCli, CancellationToken cancellationToken)
+    {
+        // Given
+        await using var rex = await LiveRex.Get<IRexClientFactory>().CreateAsync(forceCli, cancellationToken);
+        await SkipBefore69Async(rex, cancellationToken);
+        var folder = Directory.CreateTempSubdirectory("rex-it-browse-");
+        await File.WriteAllTextAsync(Path.Combine(folder.FullName, "before.txt"), "hello", cancellationToken);
+        var result = await rex.SplitAsync(
+            LiveRex.Block, RexSplit.Below, 0.3, RexLayout.Block.FileBrowser(LiveRex.UniqueLabel("it-browse"), "~"), focus: false, cancellationToken);
+        var browser = result.BlockIds[0];
+        IReadOnlyList<RexFileItem> selected = [];
+        try
+        {
+            // Without a Rex app attached, the browser's interface starts once something touches it, and until then its
+            // methods answer conflict. So press a key that moves its cursor, and wait for it to draw.
+            await rex.SendInputAsync(browser, [new RexInput.Key("down")], cancellationToken);
+            await LiveRex.EventuallyAsync(async () => (await rex.CaptureAsync(browser, null, cancellationToken)).Trim().Length > 0);
+
+            // When: go_to returns before the folder is read, so wait for the selection to show its one file.
+            await rex.GoToFolderAsync(browser, folder.FullName, cancellationToken);
+            await LiveRex.EventuallyAsync(async () =>
+                (selected = await rex.GetSelectedItemsAsync(browser, cancellationToken)) is [{ Name: "before.txt" }]);
+            await rex.RenameAsync(browser, "after.txt", null, cancellationToken);
+            await LiveRex.EventuallyAsync(() => Task.FromResult(File.Exists(Path.Combine(folder.FullName, "after.txt"))));
+        }
+        finally
+        {
+            await rex.CloseBlockAsync(browser, CancellationToken.None);
+            await rex.FocusBlockAsync(LiveRex.Block, CancellationToken.None);
+        }
+
+        // Then
+        var file = selected.Single();
+        await Assert.That(file.Kind).IsEqualTo("file");
+        await Assert.That(file.Size).IsEqualTo(5);
+        await Assert.That(File.Exists(Path.Combine(folder.FullName, "before.txt"))).IsFalse();
+        folder.Delete(recursive: true);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task The_Keymap_Lists_The_Keys_Of_The_File_Browser(bool forceCli, CancellationToken cancellationToken)
+    {
+        // Given
+        await using var rex = await LiveRex.Get<IRexClientFactory>().CreateAsync(forceCli, cancellationToken);
+        await SkipBefore69Async(rex, cancellationToken);
+        // An older rex CLI decodes rex keymap into its own types, which drop the action keys.
+        if (forceCli && await CliApiRevisionAsync(cancellationToken) < KeysRevision)
+        {
+            Skip.Test("The rex CLI is older than 1.1.0-preview.4 (API revision 69).");
+            return;
+        }
+
+        // When
+        var keymap = await rex.GetKeymapAsync(cancellationToken);
+
+        // Then
+        var rename = keymap.Actions.SingleOrDefault(action => action.Name == "com.superlogical.fs.rename");
+        await Assert.That(rename).IsNotNull();
+        await Assert.That(rename!.Kind).IsEqualTo("block");
+        await Assert.That(rename.Keys).IsNotEmpty();
+    }
+
+    /// <summary>The revision of Rex 1.1.0-preview.4, which added default keys and the viewer's methods.</summary>
+    private const int KeysRevision = 69;
+
+    private static async Task SkipBefore69Async(IRexClient rex, CancellationToken cancellationToken)
+    {
+        if (await rex.GetApiRevisionAsync(cancellationToken) < KeysRevision)
+        {
+            Skip.Test("The Rex server is older than 1.1.0-preview.4 (API revision 69).");
+        }
+    }
+
     private static async Task SkipBefore57Async(IRexClient rex, CancellationToken cancellationToken)
     {
         if (!await rex.SupportsAsync(RexApiFeature.BlockTypes, cancellationToken))
         {
             Skip.Test("The Rex server is older than 1.1.0-preview.1 (API revision 57).");
         }
+    }
+
+    /// <summary>The API revision of the rex CLI itself, which can be older than the server's.</summary>
+    private static async Task<int> CliApiRevisionAsync(CancellationToken cancellationToken)
+    {
+        var json = await LiveRex.Get<Devlead.Rex.Client.Cli.IRexCliRunner>().RunAsync(["version", "--json"], cancellationToken);
+        using var document = System.Text.Json.JsonDocument.Parse(json);
+        return document.RootElement.TryGetProperty("api_revision", out var revision) && revision.TryGetInt32(out var value) ? value : 0;
     }
 }

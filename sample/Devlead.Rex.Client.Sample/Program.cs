@@ -1,3 +1,4 @@
+using Devlead.Rex.Client.Sample.Commands.Block;
 using Devlead.Rex.Client.Sample.Commands.Config;
 using Devlead.Rex.Client.Sample.Commands.Events;
 using Devlead.Rex.Client.Sample.Commands.Files;
@@ -42,6 +43,19 @@ public partial class Program
             info.AddCommand<TypesCommand>("types")
                 .WithDescription("Lists the kinds of block the server can make, block plugins' included, as rex block types does. Needs API revision 57.")
                 .WithExample("info", "types");
+
+            info.AddCommand<KeymapCommand>("keymap")
+                .WithDescription("Shows what each key does as the server resolves it, block-type bindings and block action keys included, as rex keymap does.")
+                .WithExample("info", "keymap");
+        });
+
+        appServiceConfig.AddBranch("block", block =>
+        {
+            block.SetDescription("Call the methods blocks provide.");
+
+            block.AddCommand<CallCommand>("call")
+                .WithDescription("Calls a block's method by its short name and prints the result, as rex block call does. Needs API revision 57.")
+                .WithExample("block", "call", "-b", "block:1", "go_to", "{\"path\":\"~/src\"}");
         });
 
         appServiceConfig.AddBranch("layout", layout =>

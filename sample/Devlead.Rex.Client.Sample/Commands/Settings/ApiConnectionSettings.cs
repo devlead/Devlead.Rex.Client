@@ -4,7 +4,7 @@ namespace Devlead.Rex.Client.Sample.Commands.Settings;
 public class ApiConnectionSettings : ApiSettings
 {
     [CommandOption("--revision <revision>")]
-    [Description("The API revisions to accept: negotiate (the default), one revision such as 31, or a range such as 31-64.")]
+    [Description("The API revisions to accept: negotiate (the default), one revision such as 31, or a range such as 31-69.")]
     public string? RevisionText { get; set; }
 
     /// <summary>The setting <see cref="RevisionText"/> names, once <see cref="Validate"/> has read it.</summary>
@@ -35,5 +35,5 @@ public class ApiConnectionSettings : ApiSettings
     private static int Number(string text)
         => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
             ? number
-            : throw new FormatException($"\"{text}\" isn't a revision. Use negotiate, a revision such as 31, or a range such as 31-64.");
+            : throw new FormatException($"\"{text}\" isn't a revision. Use negotiate, a revision such as 31, or a range such as 31-69.");
 }

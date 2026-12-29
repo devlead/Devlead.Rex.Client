@@ -182,4 +182,75 @@ public class RexJsonContextTests
         // Then
         await Verify(new { types, opened, reloaded, reloaded.HasErrors, request });
     }
+
+    [Test]
+    public async Task Block_Types_Read_The_Default_Keys_Of_Preview_4()
+    {
+        // Given, trimmed from Rex 1.1.0-preview.4 (revision 69): rex block types --json. The keys sit beside the methods, in
+        // the creator's api, and every flavor of the creator shares them. One key here supplies args, one names no action.
+        const string Types = """
+            {"creators":[{"name":"com.superlogical.viewer","title":"Viewer","host_id":"host-1",
+              "flavors":[{"name":"file","flavor":"com.superlogical.viewer.file","title":"File viewer","ui":["terminal"]}],
+              "api":{"methods":[{"name":"com.superlogical.viewer.toggle_hex","action":{"title":"Toggle Hex"}}],
+                "keys":[{"key":"x","action":"toggle_hex","title":"Toggle Hex"},
+                        {"key":"H","action":"show_view","args":{"view":"hex"},"title":"Show as Hex"},
+                        {"key":"q","title":"Future"},
+                        {"key":"?","action":"shortcuts","title":"Keyboard Shortcuts"}]}},
+             {"name":"com.superlogical.fs","flavors":[{"flavor":"com.superlogical.fs.browser"},{"flavor":"com.superlogical.fs.fs"}],
+              "api":{"keys":[{"key":"r","action":"rename","title":"Rename"}]}},
+             {"name":"com.superlogical.terminal","flavors":[{"flavor":"com.superlogical.terminal.shell"}],"api":{"keys":null}}]}
+            """;
+
+        // When
+        var types = RexBlockType.From(JsonSerializer.Deserialize(Types, RexJsonContext.Default.BlockCreatorListResponse)!);
+
+        // Then
+        await Verify(types.Select(type => new
+        {
+            type.Flavor,
+            Keys = type.Keys.Select(key => new { key.Key, key.Action, key.Title, Args = key.Args?.GetRawText() }),
+        }));
+    }
+
+    [Test]
+    public async Task Keymap_Reads_Rex_Keymap_Json_Of_Preview_4()
+    {
+        // Given, trimmed from rex keymap --json on Rex 1.1.0-preview.4, with bindings, a mode and a diagnostic added in the
+        // shapes help.all gives them. An action key without a title takes the action's; one without a key is skipped.
+        const string Keymap = """
+            {"bindings":[{"keys":["R"],"action":"com.superlogical.fs.rename","source":"init.lua:4","block_type":"com.superlogical.fs.browser"},
+                         {"keys":["ctrl+a","left"],"action":"pane.resize","args":{"direction":"left"},"source":"init.lua:9","mode":"resize"},
+                         {"keys":["ctrl+x"],"source":"init.lua:11"}],
+             "diagnostics":[{"severity":"warning","source":"init.lua:11","message":"the binding names no action","key":"ctrl+x"}],
+             "actions":[{"name":"com.superlogical.fs.rename","kind":"block","description":"Rename a file, folder or link.",
+                         "args":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]},"keys":[{"key":"r","title":"Rename"}]},
+                        {"name":"com.superlogical.viewer.show_view","kind":"block","title":"Show View",
+                         "keys":[{"key":"H","args":{"view":"hex"},"title":"Show as Hex"},{"key":"I","args":{"view":"info"}},{"title":"No key"}]},
+                        {"name":"dev_layout","kind":"lua","source":"init.lua:2"}],
+             "modes":[{"name":"resize","exclusive":true,"blocked":null}],
+             "config":{"path":"C:\\Users\\user\\AppData\\Roaming\\rex\\init.lua","exists":true,"generation":3,"instance_id":"instance-1","hash":"e292"}}
+            """;
+
+        // When
+        var keymap = RexKeymap.From(JsonSerializer.Deserialize(Keymap, RexJsonContext.Default.ClientKeymapResponse)!);
+
+        // Then
+        await Verify(new
+        {
+            Bindings = keymap.Bindings.Select(binding => new { binding.Keys, binding.Action, Args = binding.Args?.GetRawText(), binding.Source, binding.Mode, binding.BlockType }),
+            Actions = keymap.Actions.Select(action => new
+            {
+                action.Name,
+                action.Kind,
+                action.Title,
+                action.Description,
+                Keys = action.Keys.Select(key => new { key.Key, key.Title, Args = key.Args?.GetRawText() }),
+            }),
+            keymap.Modes,
+            keymap.Diagnostics,
+            keymap.ConfigPath,
+            keymap.ConfigExists,
+            keymap.ConfigGeneration,
+        });
+    }
 }

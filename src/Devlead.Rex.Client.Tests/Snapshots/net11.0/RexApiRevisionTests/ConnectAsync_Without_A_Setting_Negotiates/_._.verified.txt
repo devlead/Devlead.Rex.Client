@@ -2,7 +2,7 @@
   Revision: Negotiate,
   ServerApiRevision: 31,
   HelloRevisions: [
-    64
+    69
   ],
   Features: [
     {
@@ -32,6 +32,11 @@
     },
     {
       Name: Restarting a block plugin,
+      Revision: 57,
+      Supported: false
+    },
+    {
+      Name: Calling a block's methods,
       Revision: 57,
       Supported: false
     },
