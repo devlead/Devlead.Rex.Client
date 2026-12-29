@@ -291,6 +291,39 @@ public sealed class FakeRexFileSystem
     private List<FakeRexFile> Children(string directory)
         => [.. files.Values.Where(file => file.Path != "/" && Parent(file.Path) == directory)];
 
+    /// <summary>The folder that holds <paramref name="path"/>, an absolute path; / for / itself.</summary>
+    public static string ParentOf(string path) => Parent(Resolve(path));
+
+    /// <summary>
+    /// Renames what's at <paramref name="path"/>, and everything under it, to <paramref name="newName"/> in the same folder,
+    /// as the file browser's rename does: it never replaces another item.
+    /// </summary>
+    /// <exception cref="FakeRexException">Nothing is at <paramref name="path"/>, or something already has the new name.</exception>
+    public void Rename(string path, string newName)
+    {
+        var from = Resolve(path);
+        var to = Parent(from) is "/" ? "/" + newName : $"{Parent(from)}/{newName}";
+        lock (gate)
+        {
+            if (from == "/" || !files.ContainsKey(from))
+            {
+                throw FakeRexException.NotFound("file", from);
+            }
+
+            if (files.ContainsKey(to))
+            {
+                throw new FakeRexException("conflict", 409, $"\"{to}\" already exists");
+            }
+
+            foreach (var moved in files.Keys.Where(key => key == from || key.StartsWith(from + "/", StringComparison.Ordinal)).ToList())
+            {
+                var file = files[moved];
+                files.Remove(moved);
+                files[to + moved[from.Length..]] = file with { Path = to + moved[from.Length..] };
+            }
+        }
+    }
+
     private static string Parent(string path) => path.LastIndexOf('/') is > 0 and var slash ? path[..slash] : "/";
 
     private static string Name(string path) => path[(path.LastIndexOf('/') + 1)..];

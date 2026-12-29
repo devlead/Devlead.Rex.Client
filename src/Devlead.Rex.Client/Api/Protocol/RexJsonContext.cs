@@ -87,4 +87,12 @@ namespace Devlead.Rex.Client.Api.Protocol;
 [JsonSerializable(typeof(ConfigReloadRequest))]
 [JsonSerializable(typeof(ConfigReloadResponse))]
 [JsonSerializable(typeof(FileViewerOptions))]
+[JsonSerializable(typeof(JsonElement))]
+[JsonSerializable(typeof(BlockMethodRequest<JsonElement>))]
+[JsonSerializable(typeof(BlockMethodArgs.GoToFolder))]
+[JsonSerializable(typeof(BlockMethodArgs.Rename))]
+[JsonSerializable(typeof(BlockMethodArgs.SelectedResponse))]
+[JsonSerializable(typeof(BlockMethodArgs.ShowView))]
+[JsonSerializable(typeof(ClientKeymapRequest))]
+[JsonSerializable(typeof(ClientKeymapResponse))]
 public sealed partial class RexJsonContext : JsonSerializerContext;
