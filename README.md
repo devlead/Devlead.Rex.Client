@@ -107,6 +107,25 @@ await rex.OpenItemsAsync(environment.Block!, ["notes.md"], new RexOpenOptions(Wi
 
 Relative paths are made absolute here, as the server needs them, and the files must be on the server's machine. The new block goes on the right of or below the opener, or on its longer side when `Side` is null, and gets focus. `RexBlockType.Opens` lists the types each block type takes, with `Fallback` on a claim that is used only when nothing else claims the type, such as the viewer's `*/*`. `RexBlockType.Keys` lists a block type's default keys, each with the block method it calls, from Rex 1.1.0-preview.4 (revision 69); they are the same for every flavor of a creator, and empty on older servers.
 
+### Calling block methods
+
+`IRexClient.CallBlockMethodAsync` calls any method a block provides by its short name, as `rex block call` does, and returns its result as JSON. `help.all` and `rex block inspect` list each block's methods. It needs `RexApiFeature.BlockMethods` (revision 57). `RexBlockMethods` wraps the methods of the file browser (Rex 1.1.0-preview.3) and the file viewer (Rex 1.1.0-preview.4):
+
+```csharp
+await rex.GoToFolderAsync(browser, "~/src", cancellationToken);
+var selected = await rex.GetSelectedItemsAsync(browser, cancellationToken); // RexFileItem: kind, name, path, media type, size
+await rex.RenameAsync(browser, "notes-old.md", path: null, cancellationToken); // null renames the selected item
+await rex.ShowViewAsync(viewer, RexViews.Hex, cancellationToken);
+
+var size = await rex.CallBlockMethodAsync(terminal, "size", args: null, cancellationToken);
+```
+
+These methods return once the block has the call, before the work is done, and the block then shows how it went. An error from the block comes back as a `RexApiException` or `RexCliException` with its code:
+
+- `method_not_found`: the server is older than the method, or the block doesn't have it.
+- `not_supported`: the block is of another flavor.
+- `conflict`: the block's interface isn't running yet. Without a Rex app showing the block, it starts once something touches the block, such as a key sent with `SendInputAsync`.
+
 ### Copying files
 
 ```csharp
@@ -174,6 +193,7 @@ The features that need more than revision 31:
 | `IRexClient.NewBlockAsync` with a host | `RemoteBlocks` | 57 |
 | `IRexClient.GetBlockTypesAsync` | `BlockTypes` | 57 |
 | `IRexClient.RestartPluginAsync` | `PluginRestart` | 57 |
+| `IRexClient.CallBlockMethodAsync` and `RexBlockMethods` | `BlockMethods` | 57 |
 | `IRexClient.OpenItemsAsync` | `OpenItems` | 64 |
 
 What can go wrong, and what to do:
@@ -209,6 +229,22 @@ foreach (var problem in reload.Diagnostics)
 ```csharp
 var status = await rex.GetServerStatusAsync(cancellationToken);
 Console.WriteLine($"Rex {status.RexVersion}, API revision {status.ApiRevision}, {status.SessionCount} sessions");
+```
+
+### Keymap
+
+`IRexClient.GetKeymapAsync` reads what each key does, as `rex keymap --json` prints it, through `client.keymap` or the CLI. Every revision supports it.
+
+- `Bindings` lists the configuration file's bindings, with the top of each key's stack first. A binding with a `BlockType` applies only while a block of that type has focus; `rex.bind` makes these from Rex 1.1.0-preview.4, and they come first.
+- `Actions` lists every action a binding can name. From Rex 1.1.0-preview.4, `RexKeyAction.Keys` lists the keys that perform each block action, the default keys with the configuration file's changes. An older `rex` CLI drops them.
+- `Diagnostics` lists the problems found while merging, such as a binding to an action no one offers.
+
+```csharp
+var keymap = await rex.GetKeymapAsync(cancellationToken);
+foreach (var binding in keymap.Bindings.Where(binding => binding.BlockType is not null))
+{
+    Console.WriteLine($"{string.Join(' ', binding.Keys)} => {binding.Action} in {binding.BlockType}");
+}
 ```
 
 ### Lower level
@@ -250,8 +286,9 @@ dotnet run --project sample/Devlead.Rex.Client.Sample -- layout window
 
 | Branch | Commands |
 |---|---|
-| `info` | `env`, `sessions`, `hosts`, `server`, `types` |
+| `info` | `env`, `sessions`, `hosts`, `server`, `types`, `keymap` |
 | `layout` | `split`, `open`, `window`, `show` |
+| `block` | `call` |
 | `config` | `reload` |
 | `files` | `push`, `pull` |
 | `forward` | `start`, `list`, `close`, `parse` |
@@ -259,7 +296,7 @@ dotnet run --project sample/Devlead.Rex.Client.Sample -- layout window
 | `terminal` | `send`, `capture` |
 | `events` | `watch` |
 
-The commands that call the API directly (`info`, `events`) take `--revision negotiate|31|31-69`. `info server` also takes `--cli`, to read the status through the `rex` CLI. `layout split` takes `--flavor` and `--options` to open a block of another flavor, such as `com.superlogical.fs.browser`, and `--host` to run it on another host. `layout open` opens files in the block the server picks, or the one `--with` names.
+The commands that call the API directly (`info`, `events`) take `--revision negotiate|31|31-69`. `info server` also takes `--cli`, to read the status through the `rex` CLI. `layout split` takes `--flavor` and `--options` to open a block of another flavor, such as `com.superlogical.fs.browser`, and `--host` to run it on another host. `layout open` opens files in the block the server picks, or the one `--with` names. `block call` calls a block's method by its short name, such as `block call -b <id> go_to '{"path":"~/src"}'`, and prints the result.
 
 ## Building
 

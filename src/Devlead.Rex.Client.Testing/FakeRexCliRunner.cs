@@ -56,6 +56,7 @@ public sealed class FakeRexCliRunner(FakeRexServer server) : IRexCliRunner
             ["block", "call", "-b", var blockId, var method, var json] => CallBlock(blockId, method, json),
             ["block", "types", "--json"] => server.Invoke(BlockCreatorListRequest.MethodName, Empty())!.Value.GetRawText(),
             ["block", "new", ..] => NewBlock(args),
+            ["keymap", "--json"] => server.Invoke(ClientKeymapRequest.MethodName, Empty())!.Value.GetRawText(),
             ["api", "call", var method, var json] => Call(method, json),
             _ => throw new RexCliException(args, 2, "unknown command"),
         };

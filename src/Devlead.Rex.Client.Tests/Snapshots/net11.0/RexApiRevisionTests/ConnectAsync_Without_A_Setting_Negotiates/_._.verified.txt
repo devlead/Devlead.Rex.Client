@@ -36,6 +36,11 @@
       Supported: false
     },
     {
+      Name: Calling a block's methods,
+      Revision: 57,
+      Supported: false
+    },
+    {
       Name: Opening files in a block,
       Revision: 64,
       Supported: false

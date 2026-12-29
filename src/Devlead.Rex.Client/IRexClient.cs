@@ -161,6 +161,13 @@ public interface IRexClient : IAsyncDisposable
     Task<RexConfigReload> ReloadConfigAsync(CancellationToken cancellationToken);
 
     /// <summary>
+    /// Reads the keymap as the server resolves it for a client that sends no bindings of its own, as rex keymap --json
+    /// prints it: the configuration file's bindings, block-type bindings included, and every action the server offers,
+    /// with the keys that perform each block action.
+    /// </summary>
+    Task<RexKeymap> GetKeymapAsync(CancellationToken cancellationToken);
+
+    /// <summary>
     /// The Rex API revision this client's calls use: the one its connection settled on, or the server's for the CLI.
     /// Compare it with <see cref="Api.RexApiFeature.Revision"/>, or use <see cref="SupportsAsync"/>.
     /// </summary>
@@ -188,4 +195,20 @@ public interface IRexClient : IAsyncDisposable
     /// needs. Nothing was sent.
     /// </exception>
     Task<string> CaptureAsync(string blockId, RexCapture? capture, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Calls the method <paramref name="method"/> of the block <paramref name="blockId"/>, as rex block call does, and
+    /// returns its result. <see cref="RexBlockMethods"/> wraps the file browser's and viewer's methods.
+    /// </summary>
+    /// <param name="blockId">The block to call it on.</param>
+    /// <param name="method">
+    /// The method's short name, such as rename or format. Rex help.all and rex block inspect list each block's methods.
+    /// </param>
+    /// <param name="args">The method's own arguments, a JSON object; null sends an empty one.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The method's result as JSON: an empty object for a method without one.</returns>
+    /// <exception cref="Api.RexUnsupportedException">
+    /// The revision is older than <see cref="Api.RexApiFeature.BlockMethods"/> needs. Nothing was sent.
+    /// </exception>
+    Task<JsonElement> CallBlockMethodAsync(string blockId, string method, JsonElement? args, CancellationToken cancellationToken);
 }

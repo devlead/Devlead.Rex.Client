@@ -29,6 +29,10 @@ public sealed partial class RexCliClient
             cancellationToken);
     }
 
+    /// <remarks>rex keymap --json without --request, which asks client.keymap with no bindings of its own.</remarks>
+    public async Task<RexKeymap> GetKeymapAsync(CancellationToken cancellationToken)
+        => RexKeymap.From(await RunJsonAsync(["keymap", "--json"], RexJsonContext.Default.ClientKeymapResponse, cancellationToken));
+
     /// <remarks>
     /// Through rex api call rather than rex config reload --json, which exits with an error when the file has one and
     /// would hide the diagnostics.

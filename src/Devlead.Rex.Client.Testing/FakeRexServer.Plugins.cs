@@ -223,7 +223,7 @@ public sealed partial class FakeRexServer
             TerminalInputRequest.BlockMethodName => TerminalInput(Read(payload, RexJsonContext.Default.TerminalInputRequest), fullName: false),
             TerminalFormatRequest.BlockMethodName => TerminalFormat(Read(payload, RexJsonContext.Default.TerminalFormatRequest), fullName: false),
             TerminalBlobReadRequest.BlockMethodName => TerminalBlobRead(Read(payload, RexJsonContext.Default.TerminalBlobReadRequest), fullName: false),
-            _ => throw new FakeRexException("method_not_found", 404, $"no block method is named \"{method}\""),
+            _ => ContentBlockMethod(method, payload),
         };
     }
 

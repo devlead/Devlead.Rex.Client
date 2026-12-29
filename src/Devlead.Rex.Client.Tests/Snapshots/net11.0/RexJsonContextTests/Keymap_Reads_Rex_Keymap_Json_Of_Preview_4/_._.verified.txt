@@ -1,0 +1,75 @@
+﻿{
+  Bindings: [
+    {
+      Keys: [
+        R
+      ],
+      Action: com.superlogical.fs.rename,
+      Source: init.lua:4,
+      BlockType: com.superlogical.fs.browser
+    },
+    {
+      Keys: [
+        ctrl+a,
+        left
+      ],
+      Action: pane.resize,
+      Args: {"direction":"left"},
+      Source: init.lua:9,
+      Mode: resize
+    }
+  ],
+  Actions: [
+    {
+      Name: com.superlogical.fs.rename,
+      Kind: block,
+      Description: Rename a file, folder or link.,
+      Keys: [
+        {
+          Key: r,
+          Title: Rename
+        }
+      ]
+    },
+    {
+      Name: com.superlogical.viewer.show_view,
+      Kind: block,
+      Title: Show View,
+      Keys: [
+        {
+          Key: H,
+          Title: Show as Hex,
+          Args: {"view":"hex"}
+        },
+        {
+          Key: I,
+          Title: Show View,
+          Args: {"view":"info"}
+        }
+      ]
+    },
+    {
+      Name: dev_layout,
+      Kind: lua,
+      Keys: []
+    }
+  ],
+  Modes: [
+    {
+      Name: resize,
+      Exclusive: true
+    }
+  ],
+  Diagnostics: [
+    {
+      Severity: warning,
+      Message: the binding names no action,
+      Source: init.lua:11,
+      Key: ctrl+x,
+      IsError: false
+    }
+  ],
+  ConfigPath: C:\Users\user\AppData\Roaming\rex\init.lua,
+  ConfigExists: true,
+  ConfigGeneration: 3
+}

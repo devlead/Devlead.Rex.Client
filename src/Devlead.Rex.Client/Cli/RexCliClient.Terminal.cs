@@ -43,6 +43,22 @@ public sealed partial class RexCliClient
             cancellationToken);
     }
 
+    /// <remarks>rex block call takes the short name and the arguments, and prints the result on one line.</remarks>
+    public async Task<JsonElement> CallBlockMethodAsync(string blockId, string method, JsonElement? args, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(blockId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(method);
+        var json = RexApiRexClient.BlockMethodArguments(args).GetRawText();
+        RexUnsupportedException.ThrowIfUnsupported(RexApiFeature.BlockMethods, await GetApiRevisionAsync(cancellationToken));
+        var output = await runner.RunAsync(["block", "call", "-b", blockId, method, json], cancellationToken);
+        if (string.IsNullOrWhiteSpace(output))
+        {
+            return JsonElement.Parse("{}");
+        }
+
+        return JsonElement.Parse(output);
+    }
+
     private Task<string> CallBlockAsync<TArgs>(string blockId, string method, TArgs args, JsonTypeInfo<TArgs> typeInfo, CancellationToken cancellationToken)
         => runner.RunAsync(["block", "call", "-b", blockId, method, JsonSerializer.Serialize(args, typeInfo)], cancellationToken);
 

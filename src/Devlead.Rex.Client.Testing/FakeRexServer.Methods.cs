@@ -73,6 +73,7 @@ public sealed partial class FakeRexServer
                     PluginRestartRequest.MethodName => PluginRestart(Read(payload, RexJsonContext.Default.PluginRestartRequest)),
                     OpenItemsRequest.MethodName => OpenItems(Read(payload, RexJsonContext.Default.OpenItemsRequest)),
                     ConfigReloadRequest.MethodName => ConfigReload(),
+                    ClientKeymapRequest.MethodName => Keymap(),
                     _ => throw new FakeRexException("unknown_method", 404, $"Unknown method {method}"),
                 };
 
